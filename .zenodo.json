@@ -1,0 +1,15 @@
+{
+  "title": "Retrofish: Stockfish on retro game consoles",
+  "upload_type": "software",
+  "description": "Open research project porting Stockfish 11 to retro game consoles (Dreamcast, Nintendo 64, PlayStation, Sega Saturn) and measuring its speed and playing strength.",
+  "creators": [
+    {
+      "name": "Rasgado Clatza, Jesús Alejandro",
+      "orcid": "0009-0001-9013-6897",
+      "affiliation": "Universidad Popular de la Chontalpa"
+    }
+  ],
+  "license": "GPL-3.0-or-later",
+  "keywords": ["chess", "Stockfish", "retro consoles", "homebrew", "Elo", "computer chess"],
+  "language": "spa"
+}

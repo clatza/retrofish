@@ -1,0 +1,61 @@
+INHERIT: mkdocs.yml
+site_description: Stockfish on retro consoles. Wiki, log and publications of an open research project.
+site_url: https://clatza.github.io/retrofish/en/
+docs_dir: docs/en
+site_dir: site/en
+edit_uri: edit/main/docs/en/
+copyright: >
+  Text under CC BY 4.0 · Code under GPLv3 · Jesús Alejandro Rasgado Clatza
+  (<a href="https://orcid.org/0009-0001-9013-6897">ORCID</a>)
+
+theme:
+  language: en
+  palette:
+    - scheme: slate
+      primary: custom
+      accent: light blue
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+    - scheme: default
+      primary: custom
+      accent: light blue
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+
+plugins:
+  - search:
+      lang: en
+  - blog:
+      blog_dir: blog
+      post_date_format: long
+  - tags
+
+nav:
+  - Home: index.md
+  - Wiki:
+    - wiki/index.md
+    - Stockfish:
+      - wiki/stockfish/index.md
+      - Bitboards: wiki/stockfish/bitboards.md
+      - Search: wiki/stockfish/busqueda.md
+      - Classical evaluation: wiki/stockfish/evaluacion.md
+      - Why version 11: wiki/stockfish/version-11.md
+    - Consoles:
+      - wiki/consolas/index.md
+      - Dreamcast: wiki/consolas/dreamcast.md
+      - Nintendo 64: wiki/consolas/nintendo-64.md
+      - PlayStation: wiki/consolas/playstation.md
+      - Sega Saturn: wiki/consolas/sega-saturn.md
+    - The port:
+      - wiki/port/index.md
+      - Architecture: wiki/port/arquitectura.md
+    - Methodology:
+      - wiki/metodologia/index.md
+      - Elo measurement: wiki/metodologia/medicion-elo.md
+      - Test setup: wiki/metodologia/entorno.md
+  - Log:
+    - blog/index.md
+  - Publications: publicaciones.md
+  - About: acerca.md

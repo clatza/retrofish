@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Retrofish, please cite it as below. / Si usas Retrofish, cítalo así."
+title: "Retrofish: Stockfish on retro game consoles"
+type: software
+authors:
+  - family-names: "Rasgado Clatza"
+    given-names: "Jesús Alejandro"
+    alias: "Alejandro Clatza"
+    orcid: "https://orcid.org/0009-0001-9013-6897"
+    affiliation: "Universidad Popular de la Chontalpa"
+repository-code: "https://github.com/clatza/retrofish"
+url: "https://clatza.github.io/retrofish/"
+license: GPL-3.0-or-later
+keywords:
+  - chess
+  - stockfish
+  - retro consoles
+  - homebrew
+  - Elo
+  - computer chess

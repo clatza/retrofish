@@ -1,0 +1,115 @@
+site_name: Retrofish
+site_description: Stockfish en consolas retro. Wiki, bitácora y publicaciones de un proyecto de investigación abierto.
+site_author: Alejandro Clatza
+site_url: https://clatza.github.io/retrofish/
+repo_url: https://github.com/clatza/retrofish
+repo_name: clatza/retrofish
+edit_uri: edit/main/docs/es/
+docs_dir: docs/es
+site_dir: site
+copyright: >
+  Textos bajo CC BY 4.0 · Código bajo GPLv3 · Jesús Alejandro Rasgado Clatza
+  (<a href="https://orcid.org/0009-0001-9013-6897">ORCID</a>)
+
+theme:
+  name: material
+  language: es
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  palette:
+    - scheme: slate
+      primary: custom
+      accent: light blue
+      toggle:
+        icon: material/weather-sunny
+        name: Modo claro
+    - scheme: default
+      primary: custom
+      accent: light blue
+      toggle:
+        icon: material/weather-night
+        name: Modo oscuro
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.action.edit
+    - content.code.copy
+    - toc.follow
+
+extra:
+  alternate:
+    - name: Español
+      link: /retrofish/
+      lang: es
+    - name: English
+      link: /retrofish/en/
+      lang: en
+
+extra_css:
+  - stylesheets/retrofish.css
+
+plugins:
+  - search:
+      lang: es
+  - blog:
+      blog_dir: blog
+      post_date_format: long
+      archive_name: Archivo
+      categories_name: Categorías
+  - tags
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_javascript:
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Inicio: index.md
+  - Wiki:
+    - wiki/index.md
+    - Stockfish:
+      - wiki/stockfish/index.md
+      - Bitboards: wiki/stockfish/bitboards.md
+      - Búsqueda: wiki/stockfish/busqueda.md
+      - Evaluación clásica: wiki/stockfish/evaluacion.md
+      - Por qué la versión 11: wiki/stockfish/version-11.md
+    - Consolas:
+      - wiki/consolas/index.md
+      - Dreamcast: wiki/consolas/dreamcast.md
+      - Nintendo 64: wiki/consolas/nintendo-64.md
+      - PlayStation: wiki/consolas/playstation.md
+      - Sega Saturn: wiki/consolas/sega-saturn.md
+    - El port:
+      - wiki/port/index.md
+      - Arquitectura: wiki/port/arquitectura.md
+    - Metodología:
+      - wiki/metodologia/index.md
+      - Medición de Elo: wiki/metodologia/medicion-elo.md
+      - Entorno de pruebas: wiki/metodologia/entorno.md
+  - Bitácora:
+    - blog/index.md
+  - Publicaciones: publicaciones.md
+  - Acerca de: acerca.md
