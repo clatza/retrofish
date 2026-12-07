@@ -12,3 +12,6 @@
 [data-md-color-scheme="slate"] .md-nav__link--active,
 [data-md-color-scheme="slate"] .md-nav__item .md-nav__link--active { color: #9fd3a8; }
 [data-md-color-scheme="default"] { --md-typeset-a-color: #2f7a52; }
+
+/* Descargas: consola disponible */
+.verde { color: #3f9a5c; }
