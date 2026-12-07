@@ -1,3 +1,7 @@
 site/
 __pycache__/
 .cache/
+*.o
+platform/*/*.elf
+platform/*/*.cdi
+platform/*/*.bin

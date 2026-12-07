@@ -7,7 +7,7 @@ OBJS = main.o $(SF_SRCS:.cpp=.o)
 
 RF_FLAGS = -DRF_PAWN_ENTRIES=1024 -DRF_MATERIAL_ENTRIES=512 -DRF_SINGLE_CONTHIST -DRF_TT_KB=512 \
            -DRF_NO_MAIN -DNDEBUG -DNO_PREFETCH
-KOS_CPPFLAGS += -I$(SF) $(RF_FLAGS) -O3 -std=c++17 -fno-strict-aliasing
+KOS_CPPFLAGS += -Iinclude -I$(SF) $(RF_FLAGS) -O3 -std=gnu++11 -fno-strict-aliasing
 
 all: rm-elf $(TARGET)
 
