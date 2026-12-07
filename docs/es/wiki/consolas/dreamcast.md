@@ -51,7 +51,7 @@ Vista previa generada en PC con el mismo código de la interfaz (no es captura d
 | Versión | Cambios | Resultado |
 |---|---|---|
 | v1 | Primera versión del juego | Probada por Alejandro en Flycast: bien en general |
-| v2 | Plantilla base: portada, créditos, Elo ajustable, opciones y temas | Pendiente de prueba |
+| v2 | Plantilla base: portada, créditos, Elo ajustable, opciones y temas | Funciona en Flycast (macOS) |
 
 ## Benchmark
 

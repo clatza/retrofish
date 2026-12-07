@@ -51,7 +51,7 @@ Preview rendered on PC with the same interface code (not an emulator screenshot)
 | Version | Changes | Result |
 |---|---|---|
 | v1 | First version of the game | Tested by Alejandro in Flycast: fine overall |
-| v2 | Base template: title screen, credits, adjustable Elo, options and themes | Pending test |
+| v2 | Base template: title screen, credits, adjustable Elo, options and themes | Works in Flycast (macOS) |
 
 ## Benchmark
 
