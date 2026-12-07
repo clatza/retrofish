@@ -2,6 +2,8 @@
 
 # Retrofish
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24954527.svg)](https://doi.org/10.5281/zenodo.24954527)
+
 **ES** · Stockfish en consolas retro: un port jugable de Stockfish 11 para consolas caseras y portátiles
 con hasta 64 MB de RAM (de Game Boy Advance a Xbox, pasando por N64, PlayStation, Dreamcast y PSP), y
 un estudio abierto de su velocidad y su Elo en cada una. Todo documentado: wiki, bitácora y publicaciones con DOI.

@@ -15,7 +15,7 @@ tiene un **DOI** para que se pueda citar y quede enlazado a mi
 
 | Fecha | Tipo | Título | DOI |
 |---|---|---|---|
-| — | — | Aún no hay publicaciones | — |
+| 2026-12-07 | Software | Retrofish v0.1.0 · Dreamcast (ajedrez con Stockfish 11 y benchmark) | [10.5281/zenodo.24954527](https://doi.org/10.5281/zenodo.24954527) |
 
 ## Cómo citar
 

@@ -12,7 +12,7 @@ Everything Retrofish produces is free to download. Files live in the
 
     ---
 
-    :material-check-circle:{ .verde } **Available** · v3 (release [v0.1.0](https://github.com/clatza/retrofish/releases/tag/v0.1.0))
+    :material-check-circle:{ .verde } **Available** · v3 (release [v0.1.0](https://github.com/clatza/retrofish/releases/tag/v0.1.0) · DOI [10.5281/zenodo.24954527](https://doi.org/10.5281/zenodo.24954527))
 
     Chess game with Stockfish 11 and a Benchmark mode.
 

@@ -14,7 +14,7 @@ cited and stays linked to my [ORCID](https://orcid.org/0009-0001-9013-6897).
 
 | Date | Type | Title | DOI |
 |---|---|---|---|
-| — | — | No publications yet | — |
+| 2026-12-07 | Software | Retrofish v0.1.0 · Dreamcast (chess with Stockfish 11 and benchmark) | [10.5281/zenodo.24954527](https://doi.org/10.5281/zenodo.24954527) |
 
 ## How to cite
 

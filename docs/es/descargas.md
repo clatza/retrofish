@@ -12,7 +12,7 @@ Todo lo que produce Retrofish es libre y se puede descargar. Los archivos viven 
 
     ---
 
-    :material-check-circle:{ .verde } **Disponible** · v3 (release [v0.1.0](https://github.com/clatza/retrofish/releases/tag/v0.1.0))
+    :material-check-circle:{ .verde } **Disponible** · v3 (release [v0.1.0](https://github.com/clatza/retrofish/releases/tag/v0.1.0) · DOI [10.5281/zenodo.24954527](https://doi.org/10.5281/zenodo.24954527))
 
     Juego de ajedrez con Stockfish 11 y modo Rendimiento (benchmark).
 
