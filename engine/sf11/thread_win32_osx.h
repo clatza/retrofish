@@ -29,9 +29,45 @@
 /// The implementation calls pthread_create() with the stack size parameter
 /// equal to the linux 8MB default, on platforms that support it.
 
-// Retrofish: en consolas (p. ej. KallistiOS, pila por defecto de 32 KB) se fija la pila
-// del hilo de búsqueda con RF_THREAD_STACK_KB.
-#if defined(__APPLE__) || defined(__MINGW32__) || defined(__MINGW64__) || defined(RF_THREAD_STACK_KB)
+// Retrofish: en KallistiOS (Dreamcast) los hilos nacen con 32 KB de pila y
+// pthread_attr_setstacksize() no hace nada, así que se crean con thd_create_ex().
+#if defined(RF_KOS_THREADS)
+
+#include <kos/thread.h>
+#include <utility>
+
+#ifndef RF_THREAD_STACK_KB
+#define RF_THREAD_STACK_KB 2048
+#endif
+
+template <class T, class P = std::pair<T*, void(T::*)()>>
+void* start_routine(void* ptr)
+{
+   P* p = reinterpret_cast<P*>(ptr);
+   (p->first->*(p->second))();
+   delete p;
+   return NULL;
+}
+
+class NativeThread {
+
+   kthread_t* thread;
+
+public:
+  template<class T, class P = std::pair<T*, void(T::*)()>>
+  explicit NativeThread(void(T::*fun)(), T* obj) {
+    kthread_attr_t attr = {};
+    attr.create_detached = false;
+    attr.stack_size = size_t(RF_THREAD_STACK_KB) * 1024;
+    attr.stack_ptr = NULL;
+    attr.prio = PRIO_DEFAULT;
+    attr.label = "stockfish";
+    thread = thd_create_ex(&attr, start_routine<T>, new P(obj, fun));
+  }
+  void join() { thd_join(thread, NULL); }
+};
+
+#elif defined(__APPLE__) || defined(__MINGW32__) || defined(__MINGW64__) || defined(RF_THREAD_STACK_KB)
 
 #include <pthread.h>
 

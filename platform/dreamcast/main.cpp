@@ -42,8 +42,7 @@ static void esperar_start() {
   }
 }
 
-int main(int, char**) {
-  dbgio_dev_select("fb");
+static void* app(void*) {
 
   printf("RETROFISH - Stockfish 11 lite en Dreamcast\n");
   printf("SH-4 200 MHz, 16 MB RAM. TT %d KB, 1 hilo.\n", RF_TT_KB);
@@ -82,5 +81,18 @@ int main(int, char**) {
     printf("===========================================\n");
     esperar_start();
   }
+  return NULL;
+}
+
+int main(int, char**) {
+  dbgio_dev_select("fb");
+  // El hilo principal de KallistiOS tiene solo 64 KB de pila: la app corre en un hilo propio.
+  kthread_attr_t attr = {};
+  attr.stack_size = 256 * 1024;
+  attr.prio = PRIO_DEFAULT;
+  attr.label = "retrofish";
+  kthread_t* t = thd_create_ex(&attr, app, NULL);
+  if (!t) { printf("No se pudo crear el hilo principal.\n"); for (;;) thd_sleep(1000); }
+  thd_join(t, NULL);
   return 0;
 }
