@@ -4,16 +4,54 @@
 |---|---|
 | CPU | Hitachi SH-4 at 200 MHz, with floating-point unit |
 | Main RAM | 16 MB |
-| Toolchain | KallistiOS (GCC, C++) |
-| Development emulator | Flycast or Redream. |
+| Toolchain | KallistiOS v2.1.1 + GCC 14.2 (sh-elf), see [`tools/dc-toolchain.sh`](https://github.com/clatza/retrofish/blob/main/tools/dc-toolchain.sh) |
+| Emulator | Flycast |
+| Real hardware | DreamShell, loaded from SD card |
 
-## Porting notes
+## Benchmark
 
-Loaded from an SD card with DreamShell. It is the project's first console because it allows real-hardware testing from day one.
+Program: [`platform/dreamcast`](https://github.com/clatza/retrofish/tree/main/platform/dreamcast).
+It runs Stockfish's standard `bench` (46 positions, depth 13) with the [lite](../port/lite.md)
+configuration and shows the result on screen. Distributed as `.cdi` (Flycast, ODE or CD-R) and as
+`.elf`/`.bin` (DreamShell).
 
-## Related log entries
+### Results
 
-[Log](../../blog/index.md) entries about this console use the **Dreamcast** category.
+| Date | Version | Where | Time | Nodes | NPS | Signature |
+|---|---|---|---|---|---|---|
+| 2026-12-07 | v3 | Flycast (emulator) | 159.6 s | 4,596,407 | 28,800 | Different (expected 4,319,411) |
+| — | — | Real console | Pending | | | |
 
-!!! warning "To verify"
-    Specifications to be confirmed against the SDK documentation.
+![Bench v3 result on Flycast](../../assets/capturas/dc-flycast-bench-resultado-v3.png)
+
+!!! warning "Different signature: under investigation"
+    The engine completes the bench but visits more nodes than on PC. Until the signature matches, NPS
+    is indicative only and will not be used to estimate Elo. Hypotheses: `double` is 32-bit in
+    KallistiOS's standard configuration (`-m4-single-only`), or clearing the transposition table with
+    helper threads. Version v4 clears the table on a single thread and shows the first position
+    where the counts diverge.
+
+## Problems found
+
+### 1. Stack overflow (v1 and v2)
+
+KallistiOS threads start with a **32 KB stack** and the main thread has 64 KB. Stockfish's search is
+recursive: on PC the bench needs between 128 and 256 KB. The program crashed as soon as it started
+searching ("SH4 exception" in Flycast).
+
+v2 requested a 2 MB stack with `pthread_attr_setstacksize()`, but in KallistiOS v2.1.1 that function
+**does nothing**, and the error remained ("Thread stack underrun" assertion):
+
+![Stack error on Flycast (v2)](../../assets/capturas/dc-flycast-crash-pila.png)
+
+**Fix (v3):** create threads with the native `thd_create_ex()` call (2 MB for search) and run the app
+on its own 256 KB thread. `RF_KOS_THREADS` option in the engine.
+
+## Benchmark version history
+
+| Version | Change | Result |
+|---|---|---|
+| v1 | First build | Crashes when searching (32 KB stack) |
+| v2 | Stack via pthreads | Same: the call is a no-op in KOS |
+| v3 | Native KOS threads | Completes the bench; different signature |
+| v4 | Single-thread TT clear + per-position diagnostics | Pending test |

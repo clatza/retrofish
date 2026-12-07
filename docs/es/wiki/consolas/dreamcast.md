@@ -4,16 +4,54 @@
 |---|---|
 | CPU | Hitachi SH-4 a 200 MHz, con unidad de punto flotante |
 | RAM principal | 16 MB |
-| Toolchain | KallistiOS (GCC, C++) |
-| Emulador de desarrollo | Flycast o Redream. |
+| Toolchain | KallistiOS v2.1.1 + GCC 14.2 (sh-elf), ver [`tools/dc-toolchain.sh`](https://github.com/clatza/retrofish/blob/main/tools/dc-toolchain.sh) |
+| Emulador | Flycast |
+| Hardware real | DreamShell, carga desde tarjeta SD |
 
-## Notas para el port
+## Benchmark
 
-Carga por tarjeta SD con DreamShell. Es la primera consola del proyecto porque permite probar en hardware real desde el inicio.
+Programa: [`platform/dreamcast`](https://github.com/clatza/retrofish/tree/main/platform/dreamcast).
+Corre el `bench` estándar de Stockfish (46 posiciones, profundidad 13) con la configuración
+[lite](../port/lite.md) y muestra el resultado en pantalla. Se distribuye como `.cdi` (Flycast,
+ODE o CD-R) y como `.elf`/`.bin` (DreamShell).
 
-## Bitácora relacionada
+### Resultados
 
-Las entradas de la [bitácora](../../blog/index.md) sobre esta consola llevan la categoría **Dreamcast**.
+| Fecha | Versión | Dónde | Tiempo | Nodos | NPS | Firma |
+|---|---|---|---|---|---|---|
+| 2026-12-07 | v3 | Flycast (emulador) | 159.6 s | 4,596,407 | 28,800 | Distinta (esperada 4,319,411) |
+| — | — | Consola real | Pendiente | | | |
 
-!!! warning "Por verificar"
-    Especificaciones por confirmar con la documentación del SDK.
+![Resultado del bench v3 en Flycast](../../assets/capturas/dc-flycast-bench-resultado-v3.png)
+
+!!! warning "Firma distinta: en investigación"
+    El motor completa el bench, pero visita más nodos que en PC. Hasta que la firma coincida, el NPS
+    es indicativo y no se usará para estimar Elo. Hipótesis: el tipo `double` es de 32 bits en la
+    configuración estándar de KallistiOS (`-m4-single-only`), o el borrado de la tabla de transposición
+    con hilos auxiliares. La versión v4 borra la tabla en un solo hilo y muestra en qué posición
+    aparece la primera diferencia.
+
+## Problemas encontrados
+
+### 1. Desbordamiento de pila (v1 y v2)
+
+Los hilos de KallistiOS nacen con **32 KB de pila** y el hilo principal tiene 64 KB. La búsqueda de
+Stockfish es recursiva: en PC el bench necesita entre 128 y 256 KB. El programa se cerraba al
+empezar a buscar ("SH4 exception" en Flycast).
+
+En la v2 se pidió una pila de 2 MB con `pthread_attr_setstacksize()`, pero en KallistiOS v2.1.1 esa
+función **no hace nada**, y el error siguió (aserción "Thread stack underrun"):
+
+![Error de pila en Flycast (v2)](../../assets/capturas/dc-flycast-crash-pila.png)
+
+**Solución (v3):** crear los hilos con la función nativa `thd_create_ex()` (2 MB para la búsqueda) y
+correr la aplicación en un hilo propio de 256 KB. Opción `RF_KOS_THREADS` en el motor.
+
+## Historial de versiones del benchmark
+
+| Versión | Cambio | Resultado |
+|---|---|---|
+| v1 | Primera compilación | Se cierra al buscar (pila de 32 KB) |
+| v2 | Pila vía pthreads | Igual: la función no hace nada en KOS |
+| v3 | Hilos nativos de KOS | Completa el bench; firma distinta |
+| v4 | TT borrada en un hilo + diagnóstico por posición | Pendiente de prueba |

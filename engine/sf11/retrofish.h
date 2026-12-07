@@ -33,5 +33,8 @@
 // Resultados del último bench (los usa la interfaz de cada consola)
 extern uint64_t RF_bench_nodes;
 extern int64_t RF_bench_ms;
+#define RF_BENCH_MAX_POS 64
+extern uint64_t RF_bench_pos_nodes[RF_BENCH_MAX_POS];  // nodos por posición
+extern int RF_bench_pos_count;
 
 #endif

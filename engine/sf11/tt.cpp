@@ -91,6 +91,12 @@ void TranspositionTable::resize(size_t mbSize) {
 
 void TranspositionTable::clear() {
 
+#ifdef RF_KOS_THREADS
+  // Retrofish: en consola se borra en el hilo actual (un solo núcleo; evita std::thread)
+  std::memset(table, 0, clusterCount * sizeof(Cluster));
+  return;
+#endif
+
   std::vector<std::thread> threads;
 
   for (size_t idx = 0; idx < Options["Threads"]; ++idx)

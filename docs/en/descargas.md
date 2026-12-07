@@ -6,7 +6,7 @@ Everything Retrofish produces can be downloaded from the
 
 | What | For | Status |
 |---|---|---|
-| Dreamcast benchmark (`.elf`, `.cdi`) | Flycast or real console with DreamShell | In preparation |
+| Dreamcast benchmark (`.elf`, `.bin`, `.cdi`) | Flycast or real console with DreamShell | Testing (will ship in the first release) |
 | Dreamcast toolchain (GCC 14.2 sh-elf + KallistiOS, Linux x86-64) | Build Retrofish yourself | In preparation |
 | Phase 2 data | Repeat the Elo analysis | [In the repository](https://github.com/clatza/retrofish/tree/main/data/fase2) |
 

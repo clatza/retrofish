@@ -48,7 +48,7 @@ every measurement and every publication with its DOI.
 |---|---|
 | [PC baseline](wiki/port/linea-base.md) | Done: 42 MB, identical bench signature on x86-64, MIPS and SH-4 |
 | [Stockfish 11 lite](wiki/port/lite.md) | Done: ~6 MB, 0 ± 19 Elo vs. the original |
-| Dreamcast (emulator and real hardware) | Next |
+| [Dreamcast](wiki/consolas/dreamcast.md) | In progress: runs on Flycast (28,800 NPS); signature to fix; real console pending |
 | Nintendo 64 | Pending |
 | Other consoles | Pending |
 

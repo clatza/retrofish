@@ -48,7 +48,7 @@ cada medición y cada publicación con su DOI.
 |---|---|
 | [Línea base en PC](wiki/port/linea-base.md) | Hecha: 42 MB, firma de bench idéntica en x86-64, MIPS y SH-4 |
 | [Stockfish 11 lite](wiki/port/lite.md) | Hecha: ~6 MB, 0 ± 19 Elo contra el original |
-| Dreamcast (emulador y hardware real) | Siguiente |
+| [Dreamcast](wiki/consolas/dreamcast.md) | En curso: corre en Flycast (28,800 NPS); firma por corregir; consola real pendiente |
 | Nintendo 64 | Pendiente |
 | Resto de consolas | Pendiente |
 

@@ -24,6 +24,9 @@ KOS_INIT_FLAGS(INIT_DEFAULT);
 
 // Firma esperada del bench con la configuración lite (medida en PC y en SH-4 con qemu)
 static const uint64_t FIRMA_LITE = 4319411;
+// Nodos por posición en PC con la misma configuración (diagnóstico)
+static const uint64_t NODOS_PC[] = { 85102,178515,146164,95815,29640,63991,110226,274504,89063,39584,108732,131080,104654,174809,45276,43290,68253,29499,203711,238518,76432,25498,75222,86120,17593,46286,149672,77544,70061,59312,79090,100490,243045,155129,65478,31306,37202,78165,187176,57925,229440,5887,7440,0,0,97472 };
+static const int N_PC = sizeof(NODOS_PC) / sizeof(NODOS_PC[0]);
 
 class NullBuf : public std::streambuf {
 protected:
@@ -60,7 +63,7 @@ static void* app(void*) {
   printf("Motor listo.\n");
 
   for (;;) {
-    printf("Bench: 47 posiciones a profundidad 13.\n");
+    printf("Bench: 46 posiciones a profundidad 13.\n");
     printf("Puede tardar varios minutos.\n");
 
     NullBuf nb;
@@ -78,6 +81,13 @@ static void* app(void*) {
     printf("Firma        : %s (esperada %llu)\n",
            RF_bench_nodes == FIRMA_LITE ? "OK" : "DISTINTA",
            (unsigned long long)FIRMA_LITE);
+    int distintas = 0, primera = -1;
+    for (int i = 0; i < RF_bench_pos_count && i < N_PC; ++i)
+      if (RF_bench_pos_nodes[i] != NODOS_PC[i]) { if (primera < 0) primera = i; ++distintas; }
+    printf("Posiciones   : %d (PC: %d), distintas: %d\n", RF_bench_pos_count, N_PC, distintas);
+    if (primera >= 0)
+      printf("1a distinta  : #%d  DC %llu / PC %llu\n", primera + 1,
+             (unsigned long long)RF_bench_pos_nodes[primera], (unsigned long long)NODOS_PC[primera]);
     printf("===========================================\n");
     esperar_start();
   }

@@ -19,6 +19,7 @@
 */
 
 #include <cassert>
+#include <cstdlib>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -34,6 +35,8 @@
 #include "retrofish.h"
 
 uint64_t RF_bench_nodes = 0;
+uint64_t RF_bench_pos_nodes[RF_BENCH_MAX_POS];
+int RF_bench_pos_count = 0;
 int64_t RF_bench_ms = 0;
 #include "syzygy/tbprobe.h"
 
@@ -166,7 +169,10 @@ namespace {
             {
                go(pos, is, states);
                Threads.main()->wait_for_search_finished();
-               nodes += Threads.nodes_searched();
+               uint64_t n = Threads.nodes_searched();
+               if (cnt - 2 < RF_BENCH_MAX_POS) RF_bench_pos_nodes[cnt - 2] = n;
+               RF_bench_pos_count = int(cnt - 1);
+               nodes += n;
             }
             else
                sync_cout << "\n" << Eval::trace(pos) << sync_endl;
@@ -180,6 +186,9 @@ namespace {
 
     RF_bench_nodes = nodes;   // Retrofish: resultados para la interfaz de cada consola
     RF_bench_ms = elapsed;
+    if (std::getenv("RF_DUMP"))   // Retrofish: lista de nodos por posición
+        for (int i = 0; i < RF_bench_pos_count && i < RF_BENCH_MAX_POS; ++i)
+            cerr << RF_bench_pos_nodes[i] << (i + 1 < RF_bench_pos_count ? "," : "\n");
 
     dbg_print(); // Just before exiting
 
