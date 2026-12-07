@@ -37,6 +37,11 @@
 #include "uci.h"
 #include "syzygy/tbprobe.h"
 
+// Retrofish: resultado de la última búsqueda para la interfaz gráfica
+volatile bool RF_ui_done = false;
+volatile int RF_ui_bestmove = 0;
+volatile int RF_ui_score = 0;
+
 namespace Search {
 
   LimitsType Limits;
@@ -307,6 +312,14 @@ void MainThread::search() {
   // Send again PV info if we have a new best thread
   if (bestThread != this)
       sync_cout << UCI::pv(bestThread->rootPos, bestThread->completedDepth, -VALUE_INFINITE, VALUE_INFINITE) << sync_endl;
+
+  // Retrofish: entrega la jugada a la interfaz gráfica antes de imprimirla
+  {   // con nivel limitado la jugada elegida puede venir de una iteración cortada: usar su última puntuación completa
+      const RootMove& rm = bestThread->rootMoves[0];
+      RF_ui_score = int(rm.score != -VALUE_INFINITE ? rm.score : rm.previousScore);
+  }
+  RF_ui_bestmove = int(bestThread->rootMoves[0].pv[0]);
+  RF_ui_done = true;
 
   sync_cout << "bestmove " << UCI::move(bestThread->rootMoves[0].pv[0], rootPos.is_chess960());
 

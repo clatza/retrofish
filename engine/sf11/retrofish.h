@@ -43,4 +43,9 @@ extern std::vector<std::string> RF_diag_fens;  // posiciones del diagnóstico (s
 extern std::vector<int> RF_diag_evals;         // evaluación estática de cada una
 #endif
 
+// Resultado de la última búsqueda, para la interfaz gráfica (search.cpp)
+extern volatile bool RF_ui_done;
+extern volatile int RF_ui_bestmove;
+extern volatile int RF_ui_score;
+
 #endif

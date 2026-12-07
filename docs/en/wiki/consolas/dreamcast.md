@@ -8,6 +8,47 @@
 | Emulator | Flycast |
 | Real hardware | DreamShell, loaded from SD card |
 
+## Chess game
+
+`retrofish-ajedrez` is the full game: Stockfish 11 lite with its own 640×480 graphical interface.
+The interface is shared by every console (the repository's `ui/` folder): it draws into a memory
+buffer, and each console only provides input and the copy to the screen.
+
+- **Modes:** play as white, play as black, and demo (the engine against itself).
+- **Controls:** D-pad or stick moves the cursor, A picks and moves, B drops the piece,
+  X takes back, Y flips the board, START opens the menu.
+- **Interface:** legal moves marked, last move highlighted, king in check in red, move list in
+  algebraic notation, evaluation, node count while thinking, promotion piece choice, detection of
+  mate, stalemate, 50 moves, threefold repetition and insufficient material.
+- **Languages:** Spanish and English.
+- **Graphics:** pixel-art pieces generated from DejaVu Sans chess glyphs (free licence) and the logo
+  fish; the queen was drawn by hand. Generator: `tools/ui_recursos.py`.
+
+| Level | Stockfish nominal Elo (`UCI_Elo`) | Nodes per move |
+|---|---|---|
+| 1 | 1350 | 5,000 |
+| 2 | 1500 | 10,000 |
+| 3 | 1700 | 20,000 |
+| 4 | 1900 | 40,000 |
+| 5 | 2100 | 80,000 |
+| 6 | 2300 | 120,000 |
+| 7 | 2500 | 160,000 |
+| 8 | unlimited | 240,000 |
+
+The Elo in the table is Stockfish's own calibration, not a Retrofish measurement: the real Elo of
+each level on each console will be measured separately. At about 28,700 nodes per second on
+Dreamcast, level 8 thinks for about 8 seconds per move.
+
+Preview rendered on PC with the same interface code (not an emulator screenshot):
+
+![Menu](../../assets/capturas/ui-vista-previa-menu.png)
+![Game](../../assets/capturas/ui-vista-previa-partida.png)
+![Demo ending in mate](../../assets/capturas/ui-vista-previa-mate.png)
+
+| Version | Changes | Result |
+|---|---|---|
+| v1 | First version of the game | Pending test in Flycast |
+
 ## Benchmark
 
 Program: [`platform/dreamcast`](https://github.com/clatza/retrofish/tree/main/platform/dreamcast).

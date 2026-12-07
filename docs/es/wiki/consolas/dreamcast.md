@@ -8,6 +8,47 @@
 | Emulador | Flycast |
 | Hardware real | DreamShell, carga desde tarjeta SD |
 
+## Juego de ajedrez
+
+`retrofish-ajedrez` es el juego completo: Stockfish 11 lite con una interfaz gráfica propia a
+640×480. La interfaz es común a todas las consolas (carpeta `ui/` del repositorio): dibuja en un
+búfer de memoria y cada consola solo aporta el control y la copia a pantalla.
+
+- **Modos:** jugar con blancas, jugar con negras y demostración (el motor contra sí mismo).
+- **Controles:** cruceta o palanca para mover el cursor, A elegir y mover, B soltar la pieza,
+  X deshacer, Y girar el tablero, START menú.
+- **Interfaz:** jugadas legales marcadas, última jugada resaltada, rey en jaque en rojo, lista de
+  jugadas en notación algebraica, evaluación, nodos mientras piensa, elección de pieza al coronar,
+  detección de mate, ahogado, 50 jugadas, triple repetición y material insuficiente.
+- **Idiomas:** español e inglés.
+- **Gráficos:** piezas en pixel art generadas desde los glifos de ajedrez de DejaVu Sans (licencia
+  libre) y el pez del logo; la dama se dibujó a mano. Generador: `tools/ui_recursos.py`.
+
+| Nivel | Elo nominal de Stockfish (`UCI_Elo`) | Nodos por jugada |
+|---|---|---|
+| 1 | 1350 | 5,000 |
+| 2 | 1500 | 10,000 |
+| 3 | 1700 | 20,000 |
+| 4 | 1900 | 40,000 |
+| 5 | 2100 | 80,000 |
+| 6 | 2300 | 120,000 |
+| 7 | 2500 | 160,000 |
+| 8 | sin límite | 240,000 |
+
+El Elo de la tabla es la calibración de Stockfish, no una medición de Retrofish: el Elo real de cada
+nivel en cada consola se medirá aparte. Con unos 28,700 nodos por segundo en Dreamcast, el nivel 8
+piensa unos 8 segundos por jugada.
+
+Vista previa generada en PC con el mismo código de la interfaz (no es captura del emulador):
+
+![Menú](../../assets/capturas/ui-vista-previa-menu.png)
+![Partida](../../assets/capturas/ui-vista-previa-partida.png)
+![Demostración terminada en mate](../../assets/capturas/ui-vista-previa-mate.png)
+
+| Versión | Cambios | Resultado |
+|---|---|---|
+| v1 | Primera versión del juego | Pendiente de prueba en Flycast |
+
 ## Benchmark
 
 Programa: [`platform/dreamcast`](https://github.com/clatza/retrofish/tree/main/platform/dreamcast).
