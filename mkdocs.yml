@@ -105,6 +105,7 @@ nav:
     - El port:
       - wiki/port/index.md
       - Arquitectura: wiki/port/arquitectura.md
+      - Línea base en PC: wiki/port/linea-base.md
     - Metodología:
       - wiki/metodologia/index.md
       - Medición de Elo: wiki/metodologia/medicion-elo.md

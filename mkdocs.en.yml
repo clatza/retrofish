@@ -51,6 +51,7 @@ nav:
     - The port:
       - wiki/port/index.md
       - Architecture: wiki/port/arquitectura.md
+      - PC baseline: wiki/port/linea-base.md
     - Methodology:
       - wiki/metodologia/index.md
       - Elo measurement: wiki/metodologia/medicion-elo.md
