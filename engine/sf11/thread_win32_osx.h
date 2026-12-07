@@ -29,11 +29,17 @@
 /// The implementation calls pthread_create() with the stack size parameter
 /// equal to the linux 8MB default, on platforms that support it.
 
-#if defined(__APPLE__) || defined(__MINGW32__) || defined(__MINGW64__)
+// Retrofish: en consolas (p. ej. KallistiOS, pila por defecto de 32 KB) se fija la pila
+// del hilo de búsqueda con RF_THREAD_STACK_KB.
+#if defined(__APPLE__) || defined(__MINGW32__) || defined(__MINGW64__) || defined(RF_THREAD_STACK_KB)
 
 #include <pthread.h>
 
+#ifdef RF_THREAD_STACK_KB
+static const size_t TH_STACK_SIZE = size_t(RF_THREAD_STACK_KB) * 1024;
+#else
 static const size_t TH_STACK_SIZE = 8 * 1024 * 1024;
+#endif
 
 template <class T, class P = std::pair<T*, void(T::*)()>>
 void* start_routine(void* ptr)

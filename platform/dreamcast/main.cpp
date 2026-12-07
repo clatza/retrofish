@@ -55,8 +55,10 @@ int main(int, char**) {
   Position::init();
   Bitbases::init();
   Endgames::init();
+  printf("Tablas listas. Creando hilo de busqueda (pila %d KB)...\n", RF_THREAD_STACK_KB);
   Threads.set(1);
   Search::clear();
+  printf("Motor listo.\n");
 
   for (;;) {
     printf("Bench: 47 posiciones a profundidad 13.\n");
