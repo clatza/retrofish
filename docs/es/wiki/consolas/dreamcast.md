@@ -48,6 +48,12 @@ ODE o CD-R) y como `.elf`/`.bin` (DreamShell).
     ![Diagnóstico v7 en Flycast](../../assets/capturas/dc-flycast-diag-v7.png)
     ![Resultado v7 en Flycast](../../assets/capturas/dc-flycast-bench-resultado-v7.png)
 
+    Al repetir la v6 con la misma configuración de Flycast, también coincide con PC. El motor no
+    tenía ningún error: la diferencia de v3 a v6 vino del emulador. Lección para la metodología:
+    anotar siempre la versión y la configuración del emulador en cada prueba.
+
+    ![Repetición de v6 en Flycast](../../assets/capturas/dc-flycast-diag-v6-repetir.png)
+
 ## Problemas encontrados
 
 ### 1. Desbordamiento de pila (v1 y v2)
@@ -74,4 +80,5 @@ correr la aplicación en un hilo propio de 256 KB. Opción `RF_KOS_THREADS` en e
 | v4 | TT borrada en un hilo + diagnóstico por posición | Mismos nodos que v3: la TT no era la causa. 44 de 46 posiciones difieren |
 | v5 | Diagnóstico de portabilidad (opciones, perft, evaluación, Zobrist) | Opciones, perft y Zobrist idénticos; **la evaluación estática difiere** (suma 8,018 contra 8,335) |
 | v6 | Comparación de la evaluación término a término contra PC | 18 de 44 posiciones difieren; **solo el término de alfiles** (penalización de peones en el color del alfil cuenta de más en alfiles de casillas claras) |
-| v7 | Prueba aislada de `pawns_on_same_color_squares` y de la tabla `PopCnt16` | **Firma correcta: 4,319,411**, 0 posiciones distintas, 150.2 s, 28,749 NPS. El motor compilado es idéntico al de v6 (solo cambió `main.cpp`), así que la causa sigue abierta: se repite la v6 para distinguir entre emulador y disposición del binario |
+| v7 | Prueba aislada de `pawns_on_same_color_squares` y de la tabla `PopCnt16` | **Firma correcta: 4,319,411**, 0 posiciones distintas, 150.2 s, 28,749 NPS. El motor compilado es idéntico al de v6 (solo cambió `main.cpp`), |
+| v6 (repetición) | Misma v6, recompilada, misma configuración que v7 | **Evaluación correcta** (0 de 44 distintas, suma 8,335). Conclusión: el código no tenía error; la diferencia venía del lado de Flycast (configuración o estado del emulador en las primeras pruebas). Se confirmará en consola real |
