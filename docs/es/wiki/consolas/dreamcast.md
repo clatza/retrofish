@@ -42,6 +42,12 @@ ODE o CD-R) y como `.elf`/`.bin` (DreamShell).
 
     ![Diagnóstico v6 en Flycast](../../assets/capturas/dc-flycast-diag-v6.png)
 
+    En la v7 la evaluación y la firma coinciden con PC, aunque los objetos del motor son los mismos
+    que en la v6.
+
+    ![Diagnóstico v7 en Flycast](../../assets/capturas/dc-flycast-diag-v7.png)
+    ![Resultado v7 en Flycast](../../assets/capturas/dc-flycast-bench-resultado-v7.png)
+
 ## Problemas encontrados
 
 ### 1. Desbordamiento de pila (v1 y v2)
@@ -68,4 +74,4 @@ correr la aplicación en un hilo propio de 256 KB. Opción `RF_KOS_THREADS` en e
 | v4 | TT borrada en un hilo + diagnóstico por posición | Mismos nodos que v3: la TT no era la causa. 44 de 46 posiciones difieren |
 | v5 | Diagnóstico de portabilidad (opciones, perft, evaluación, Zobrist) | Opciones, perft y Zobrist idénticos; **la evaluación estática difiere** (suma 8,018 contra 8,335) |
 | v6 | Comparación de la evaluación término a término contra PC | 18 de 44 posiciones difieren; **solo el término de alfiles** (penalización de peones en el color del alfil cuenta de más en alfiles de casillas claras) |
-| v7 | Prueba aislada de `pawns_on_same_color_squares` y de la tabla `PopCnt16` | Pendiente de prueba |
+| v7 | Prueba aislada de `pawns_on_same_color_squares` y de la tabla `PopCnt16` | **Firma correcta: 4,319,411**, 0 posiciones distintas, 150.2 s, 28,749 NPS. El motor compilado es idéntico al de v6 (solo cambió `main.cpp`), así que la causa sigue abierta: se repite la v6 para distinguir entre emulador y disposición del binario |
