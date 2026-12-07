@@ -14,40 +14,44 @@
 640×480. La interfaz es común a todas las consolas (carpeta `ui/` del repositorio): dibuja en un
 búfer de memoria y cada consola solo aporta el control y la copia a pantalla.
 
+Desde la v2 la interfaz es la **plantilla base** de Retrofish: el mismo diseño, menús y ajustes
+servirán para las demás consolas.
+
+- **Portada** con el pez, la consola, el autor y el repositorio; **créditos** con Retrofish,
+  Stockfish 11 (GPLv3, sus autores) y la fuente DejaVu.
 - **Modos:** jugar con blancas, jugar con negras y demostración (el motor contra sí mismo).
+- **Fuerza ajustable por Elo**, de 50 en 50 entre 1350 y 2850, más «máx.» (sin límite). El Elo
+  elegido se ve siempre en el panel.
+- **Opciones:** tema de colores (Retrofish, Madera, Océano, Grises, Consola), ver jugadas legales,
+  coordenadas, evaluación, coronar eligiendo pieza o siempre a dama, idioma (español/inglés) y
+  girar el tablero. Ninguna cuesta rendimiento: solo cambian colores o qué se dibuja, y la pantalla
+  se redibuja únicamente cuando algo cambia.
 - **Controles:** cruceta o palanca para mover el cursor, A elegir y mover, B soltar la pieza,
   X deshacer, Y girar el tablero, START menú.
-- **Interfaz:** jugadas legales marcadas, última jugada resaltada, rey en jaque en rojo, lista de
-  jugadas en notación algebraica, evaluación, nodos mientras piensa, elección de pieza al coronar,
-  detección de mate, ahogado, 50 jugadas, triple repetición y material insuficiente.
-- **Idiomas:** español e inglés.
+- **Partida:** jugadas legales marcadas, última jugada resaltada, rey en jaque en rojo, lista de
+  jugadas en notación algebraica, evaluación, nodos mientras piensa, detección de mate, ahogado,
+  50 jugadas, triple repetición y material insuficiente.
 - **Gráficos:** piezas en pixel art generadas desde los glifos de ajedrez de DejaVu Sans (licencia
   libre) y el pez del logo; la dama se dibujó a mano. Generador: `tools/ui_recursos.py`.
 
-| Nivel | Elo nominal de Stockfish (`UCI_Elo`) | Nodos por jugada |
-|---|---|---|
-| 1 | 1350 | 5,000 |
-| 2 | 1500 | 10,000 |
-| 3 | 1700 | 20,000 |
-| 4 | 1900 | 40,000 |
-| 5 | 2100 | 80,000 |
-| 6 | 2300 | 120,000 |
-| 7 | 2500 | 160,000 |
-| 8 | sin límite | 240,000 |
-
-El Elo de la tabla es la calibración de Stockfish, no una medición de Retrofish: el Elo real de cada
-nivel en cada consola se medirá aparte. Con unos 28,700 nodos por segundo en Dreamcast, el nivel 8
-piensa unos 8 segundos por jugada.
+La fuerza usa `UCI_Elo` de Stockfish más un presupuesto de nodos por jugada que crece de 5,000
+(1350) a 240,000 (máx.). Ese Elo es la calibración nominal de Stockfish, no una medición de
+Retrofish: el Elo real en cada consola se medirá aparte. Con unos 28,700 nodos por segundo en
+Dreamcast, «máx.» piensa unos 8 segundos por jugada.
 
 Vista previa generada en PC con el mismo código de la interfaz (no es captura del emulador):
 
-![Menú](../../assets/capturas/ui-vista-previa-menu.png)
+![Portada](../../assets/capturas/ui-vista-previa-portada.png)
+![Menú con Elo](../../assets/capturas/ui-vista-previa-elo-1850.png)
+![Opciones (tema Océano)](../../assets/capturas/ui-vista-previa-opciones.png)
+![Créditos](../../assets/capturas/ui-vista-previa-creditos.png)
 ![Partida](../../assets/capturas/ui-vista-previa-partida.png)
 ![Demostración terminada en mate](../../assets/capturas/ui-vista-previa-mate.png)
 
 | Versión | Cambios | Resultado |
 |---|---|---|
-| v1 | Primera versión del juego | Pendiente de prueba en Flycast |
+| v1 | Primera versión del juego | Probada por Alejandro en Flycast: bien en general |
+| v2 | Plantilla base: portada, créditos, Elo ajustable, opciones y temas | Pendiente de prueba |
 
 ## Benchmark
 

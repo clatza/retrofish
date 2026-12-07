@@ -31,14 +31,16 @@ Estado estado();
 const std::vector<std::string>& notacion();     // jugadas en notación algebraica (SAN)
 bool ultima(int& desde, int& hasta);            // casillas de la última jugada
 
-// Búsqueda: nivel 1..8. pensar() vuelve enseguida; listo() indica cuándo terminó.
-void pensar(int nivel);
+// Búsqueda con fuerza limitada por Elo (UCI_Elo de Stockfish, ELO_MIN..ELO_MAX) o 0 = sin límite.
+// pensar() vuelve enseguida; listo() indica cuándo terminó.
+const int ELO_MIN = 1350, ELO_MAX = 2850;
+unsigned nodos_para(int elo);
+void pensar(int elo);
 bool pensando();
 bool listo();
 Jugada mejor();
 void detener();
 unsigned long long nodos();
 int evaluacion();               // centipeones desde el punto de vista de las blancas
-int elo_nivel(int nivel);       // Elo nominal de Stockfish para el nivel (0 = sin límite)
 
 }

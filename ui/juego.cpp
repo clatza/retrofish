@@ -1,5 +1,6 @@
 /*
   Retrofish · interfaz común · juego (ver juego.h)
+  Plantilla base para todas las consolas: portada, menú, opciones, créditos y partida.
   Licencia: GPLv3.
 */
 #include "juego.h"
@@ -12,45 +13,78 @@
 
 namespace Juego {
 
-// ---------------------------------------------------------------- colores (RGB565)
-static constexpr uint16_t C(uint32_t rgb) {
+static const char* VERSION = "v2";
+
+// ---------------------------------------------------------------- colores y temas (RGB565)
+static uint16_t C(uint32_t rgb) {
   return uint16_t(((rgb >> 19) << 11) | (((rgb >> 10) & 63) << 5) | ((rgb >> 3) & 31));
 }
-static const uint16_t FONDO = C(0x13211a), PANEL = C(0x1d3328), CLARA = C(0xd7e4c8), OSCURA = C(0x5d8f6a),
-  TEXTO = C(0xf2efe3), TENUE = C(0x9fb5a5), ACENTO = C(0xc9b98a), ROJO = C(0xc8323c),
-  ULT_CLARA = C(0xe8e39a), ULT_OSCURA = C(0xa9b65c), MARCO = C(0x0b130f);
-static const uint16_t PB[4] = { 0, C(0xf4f1e6), C(0x13211a), C(0x4a4a40) };   // pieza blanca
-static const uint16_t PN[4] = { 0, C(0x2a2d2b), C(0x0c100e), C(0x8d978f) };   // pieza negra
+struct Tema { const char* nombre[2]; uint32_t fondo, panel, clara, oscura, ult_clara, ult_oscura, acento, texto, tenue; };
+static const Tema TEMAS[] = {
+  { { "Retrofish", "Retrofish" }, 0x13211a, 0x1d3328, 0xd7e4c8, 0x5d8f6a, 0xe8e39a, 0xa9b65c, 0xc9b98a, 0xf2efe3, 0x9fb5a5 },
+  { { "Madera", "Wood" },          0x24170f, 0x36251a, 0xf0d9b5, 0xb58863, 0xf6eb8f, 0xd9b24f, 0xe6b85c, 0xf6eee2, 0xc2ab90 },
+  { { "Océano", "Ocean" },         0x0f1a2a, 0x1a2a40, 0xdee6ef, 0x6f8fb3, 0xf0e9a0, 0x9fb27a, 0xe0c070, 0xeef2f7, 0x93a6bf },
+  { { "Grises", "Grey" },          0x161616, 0x262626, 0xd4d4d4, 0x8a8a8a, 0xe9e2a6, 0xb5ac6c, 0xf0f0f0, 0xf4f4f4, 0xa8a8a8 },
+  { { "Consola", "Console" },      0x1b1b26, 0x2a2a3b, 0xf1efe9, 0xe07a2e, 0xf3e38c, 0xd9a43a, 0xe07a2e, 0xf4f2ee, 0xaaa8bc },
+};
+static const int N_TEMAS = sizeof(TEMAS) / sizeof(TEMAS[0]);
+static uint16_t FONDO, PANEL, CLARA, OSCURA, ULT_CLARA, ULT_OSCURA, ACENTO, TEXTO, TENUE;
+static uint16_t ROJO, MARCO, PB[4], PN[4];
+static void aplicar_tema(int t) {
+  const Tema& m = TEMAS[t];
+  FONDO = C(m.fondo); PANEL = C(m.panel); CLARA = C(m.clara); OSCURA = C(m.oscura);
+  ULT_CLARA = C(m.ult_clara); ULT_OSCURA = C(m.ult_oscura); ACENTO = C(m.acento);
+  TEXTO = C(m.texto); TENUE = C(m.tenue);
+  ROJO = C(0xc8323c); MARCO = C(0x0b130f);
+  PB[1] = C(0xf4f1e6); PB[2] = C(0x13211a); PB[3] = C(0x4a4a40);    // pieza blanca: relleno, contorno, detalle
+  PN[1] = C(0x2a2d2b); PN[2] = C(0x0c100e); PN[3] = C(0x8d978f);    // pieza negra
+}
 
 // ---------------------------------------------------------------- disposición
 static const int S = 56, BX = 22, BY = 8;          // casilla y esquina del tablero
 static const int PX = 486;                          // columna del panel
 
 // ---------------------------------------------------------------- textos (es / en)
-enum Txt { T_NIVEL, T_TU_BLANCAS, T_TU_NEGRAS, T_DEMO, T_TU_TURNO, T_PENSANDO, T_NODOS, T_JAQUE,
+enum Txt { T_ELO, T_MAX, T_TU_BLANCAS, T_TU_NEGRAS, T_DEMO, T_TU_TURNO, T_PENSANDO, T_NODOS, T_JAQUE,
   T_MATE_B, T_MATE_N, T_AHOGADO, T_T50, T_TREP, T_TMAT, T_AYUDA1, T_AYUDA2, T_AYUDA3,
-  T_M_SEGUIR, T_M_BLANCAS, T_M_NEGRAS, T_M_DEMO, T_M_NIVEL, T_M_GIRAR, T_M_IDIOMA, T_M_TITULO,
-  T_CORONAR, T_FIN_AYUDA, T_IDIOMA, T_EVAL, T_MATE_C, T_TABLAS_C, T_N };
+  T_M_SEGUIR, T_M_BLANCAS, T_M_NEGRAS, T_M_DEMO, T_M_OPCIONES, T_M_CREDITOS,
+  T_O_TEMA, T_O_JUGADAS, T_O_COORD, T_O_EVAL, T_O_CORONAR, T_O_IDIOMA, T_O_GIRAR, T_O_VOLVER,
+  T_SI, T_NO, T_ELEGIR, T_DAMA, T_IDIOMA, T_CORONAR, T_FIN_AYUDA, T_EVAL, T_MATE_C, T_TABLAS_C,
+  T_PORTADA, T_PULSA, T_POR, T_MOTOR, T_LIC, T_FUENTES, T_VOLVER_B, T_ELO_NOTA, T_N };
 static const char* TXT[2][T_N] = {
-  { "Nivel", "Tú: blancas", "Tú: negras", "Demostración", "Tu turno", "Pensando…", "nodos", "¡Jaque!",
+  { "Elo", "máx.", "Tú: blancas", "Tú: negras", "Demostración", "Tu turno", "Pensando…", "nodos", "¡Jaque!",
     "Mate: ganan blancas", "Mate: ganan negras", "Tablas: ahogado", "Tablas: 50 jugadas",
     "Tablas: repetición", "Tablas: material", "A mover  B soltar", "X deshacer", "START menú",
-    "Continuar", "Jugar con blancas", "Jugar con negras", "Demostración", "Nivel", "Girar tablero",
-    "Idioma", "Retrofish", "Coronar", "START: menú", "Español", "Eval", "mate", "tablas" },
-  { "Level", "You: white", "You: black", "Demo", "Your move", "Thinking…", "nodes", "Check!",
+    "Continuar", "Jugar con blancas", "Jugar con negras", "Demostración", "Opciones", "Créditos",
+    "Tema", "Ver jugadas", "Coordenadas", "Evaluación", "Coronar", "Idioma", "Girar tablero", "Volver",
+    "sí", "no", "elegir", "dama", "Español", "Coronar", "START: menú", "Eval", "mate", "tablas",
+    "Stockfish 11 para", "Pulsa START", "por", "Motor: Stockfish 11 (GPLv3)",
+    "Licencia: GPLv3", "Fuente y piezas: DejaVu", "B: volver", "Elo nominal de Stockfish" },
+  { "Elo", "max", "You: white", "You: black", "Demo", "Your move", "Thinking…", "nodes", "Check!",
     "Mate: white wins", "Mate: black wins", "Draw: stalemate", "Draw: 50 moves",
     "Draw: repetition", "Draw: material", "A move  B drop", "X take back", "START menu",
-    "Resume", "Play as white", "Play as black", "Demo", "Level", "Flip board",
-    "Language", "Retrofish", "Promote", "START: menu", "English", "Eval", "mate", "draw" } };
+    "Resume", "Play as white", "Play as black", "Demo", "Options", "Credits",
+    "Theme", "Show moves", "Coordinates", "Evaluation", "Promotion", "Language", "Flip board", "Back",
+    "on", "off", "choose", "queen", "English", "Promote", "START: menu", "Eval", "mate", "draw",
+    "Stockfish 11 for", "Press START", "by", "Engine: Stockfish 11 (GPLv3)",
+    "Licence: GPLv3", "Font and pieces: DejaVu", "B: back", "Stockfish nominal Elo" } };
+
+// ---------------------------------------------------------------- ajustes (configurables por el jugador)
+struct Ajustes {
+  int idioma = 0, tema = 0, elo = 1700;           // elo 0 = sin límite
+  bool ver_jugadas = true, coordenadas = true, evaluacion = true, auto_dama = false;
+};
+static Ajustes aj;
 
 // ---------------------------------------------------------------- estado
-enum Modo { JUEGO, MENU, CORONAR };
-static Modo modo = MENU;
-static int idioma = 0, nivel = 3, menu_i = 1, coronar_i = 0;
+enum Modo { PORTADA, JUEGO, MENU, OPCIONES, CREDITOS, CORONAR };
+static Modo modo = PORTADA;
+static const char* plataforma = "";
+static int menu_i = 1, opc_i = 0, coronar_i = 0;
 static bool humano_blancas = true, demo = false, girado = false, fin = false, sucio = true, iniciada = false;
 static int cursor = 12, sel = -1, cuadros = 0, espera = 0;
 static std::vector<Motor::Jugada> destinos, opciones_coronar;
-static const char* T(Txt t) { return TXT[idioma][t]; }
+static const char* T(Txt t) { return TXT[aj.idioma][t]; }
 
 // ---------------------------------------------------------------- dibujo básico
 static Pantalla* P;
@@ -115,6 +149,9 @@ static int texto(int x, int y, const char* s, uint16_t color, bool grande = fals
 static int ancho_texto(const char* s, bool grande = false) {
   return int(utf8(s).size()) * (grande ? FUENTE_G_W : FUENTE_W);
 }
+static void centrado(int y, const char* s, uint16_t c, bool grande = false) {
+  texto((P->ancho - ancho_texto(s, grande)) / 2, y, s, c, grande);
+}
 
 static void dibujar_pieza(int x, int y, int p, int escala = 2) {
   if (!p) return;
@@ -130,6 +167,11 @@ static void dibujar_pez(int x, int y, int escala) {
   for (int j = 0; j < 16; ++j)
       for (int i = 0; i < 16; ++i)
           if (PEZ[j * 16 + i] != 1) rect(x + i * escala, y + j * escala, escala, escala, PEZ[j * 16 + i]);
+}
+
+static void texto_elo(char* b, size_t n) {
+  if (aj.elo) snprintf(b, n, "%s %d", T(T_ELO), aj.elo);
+  else snprintf(b, n, "%s %s", T(T_ELO), T(T_MAX));
 }
 
 // ---------------------------------------------------------------- tablero
@@ -153,23 +195,26 @@ static void dibujar_tablero() {
       if (s == rey_jaque) { marco(x, y, S, S, 4, ROJO); rect(x + 4, y + 4, S - 8, S - 8, mezcla(c, ROJO, 6)); }
       dibujar_pieza(x + 2, y + 2, Motor::pieza(s));
   }
-  for (const auto& j : destinos) {          // casillas a las que puede ir la pieza elegida
-      int x, y; casilla_xy(j.hasta, x, y);
-      if (Motor::pieza(j.hasta)) marco(x + 2, y + 2, S - 4, S - 4, 3, MARCO);
-      else rect(x + S / 2 - 6, y + S / 2 - 6, 12, 12, MARCO);
-  }
+  if (aj.ver_jugadas)
+      for (const auto& j : destinos) {      // casillas a las que puede ir la pieza elegida
+          int x, y; casilla_xy(j.hasta, x, y);
+          if (Motor::pieza(j.hasta)) marco(x + 2, y + 2, S - 4, S - 4, 3, MARCO);
+          else rect(x + S / 2 - 6, y + S / 2 - 6, 12, 12, MARCO);
+      }
   if (modo == JUEGO && !fin) {
       int x, y; casilla_xy(cursor, x, y);
       marco(x, y, S, S, 4, MARCO);
       marco(x + 1, y + 1, S - 2, S - 2, 2, TEXTO);
   }
   marco(BX - 2, BY - 2, 8 * S + 4, 8 * S + 4, 2, MARCO);
-  char b[2] = { 0, 0 };
-  for (int i = 0; i < 8; ++i) {             // coordenadas
-      b[0] = char('1' + (girado ? 7 - i : i));
-      texto(BX - 16, BY + (7 - i) * S + S / 2 - FUENTE_H / 2, b, TENUE);
-      b[0] = char('a' + (girado ? 7 - i : i));
-      texto(BX + i * S + S / 2 - FUENTE_W / 2, BY + 8 * S + 1, b, TENUE);
+  if (aj.coordenadas) {
+      char b[2] = { 0, 0 };
+      for (int i = 0; i < 8; ++i) {
+          b[0] = char('1' + (girado ? 7 - i : i));
+          texto(BX - 16, BY + (7 - i) * S + S / 2 - FUENTE_H / 2, b, TENUE);
+          b[0] = char('a' + (girado ? 7 - i : i));
+          texto(BX + i * S + S / 2 - FUENTE_W / 2, BY + 8 * S + 1, b, TENUE);
+      }
   }
 }
 
@@ -189,9 +234,9 @@ static bool turno_motor() { return demo || Motor::turno_blancas() != humano_blan
 static void dibujar_panel() {
   rect(PX - 6, 0, P->ancho - PX + 6, P->alto, PANEL);
   dibujar_pez(PX, 6, 2);
-  texto(PX + 38, 10, T(T_M_TITULO), TEXTO, true);
+  texto(PX + 38, 10, "Retrofish", TEXTO, true);
   char b[64];
-  snprintf(b, sizeof b, "%s %d/8", T(T_NIVEL), nivel);
+  texto_elo(b, sizeof b);
   texto(PX, 48, b, ACENTO);
   texto(PX, 68, demo ? T(T_DEMO) : (humano_blancas ? T(T_TU_BLANCAS) : T(T_TU_NEGRAS)), TENUE);
 
@@ -209,10 +254,10 @@ static void dibujar_panel() {
       snprintf(b, sizeof b, "%llu %s", Motor::nodos(), T(T_NODOS));
       texto(PX, y + 20, b, TENUE);
   }
-  if (Motor::jugadas()) {
+  if (aj.evaluacion && Motor::jugadas()) {
       int v = Motor::evaluacion();
-      if (v > 9000 || v < -9000) snprintf(b, sizeof b, "%s %c#", T(T_EVAL), v < 0 ? '-' : '+'); else
-      snprintf(b, sizeof b, "%s %c%d.%02d", T(T_EVAL), v < 0 ? '-' : '+', (v < 0 ? -v : v) / 100, (v < 0 ? -v : v) % 100);
+      if (v > 9000 || v < -9000) snprintf(b, sizeof b, "%s %c#", T(T_EVAL), v < 0 ? '-' : '+');
+      else snprintf(b, sizeof b, "%s %c%d.%02d", T(T_EVAL), v < 0 ? '-' : '+', (v < 0 ? -v : v) / 100, (v < 0 ? -v : v) % 100);
       texto(PX, y + 40, b, TENUE);
   }
 
@@ -238,29 +283,63 @@ static void caja(int x, int y, int w, int h) {
   marco(x - 2, y - 2, w + 4, h + 4, 2, MARCO);
 }
 
-static const int MENU_N = 7;
-static void dibujar_menu() {
-  const int w = 300, h = 60 + MENU_N * 30, x = BX + 4 * S - w / 2, y = BY + 4 * S - h / 2;
+// Lista de opciones dentro de una caja centrada sobre el tablero
+static void lista(const char* titulo, const std::vector<std::string>& items, int activo, const std::vector<bool>& gris, const char* pie) {
+  const int w = 320, h = 64 + int(items.size()) * 30 + (pie ? 24 : 0);
+  const int x = BX + 4 * S - w / 2, y = BY + 4 * S - h / 2;
   caja(x, y, w, h);
   dibujar_pez(x + 16, y + 12, 2);
-  texto(x + 54, y + 16, T(T_M_TITULO), TEXTO, true);
-  char b[64];
-  for (int i = 0; i < MENU_N; ++i) {
-      int yy = y + 56 + i * 30;
-      const char* s = "";
-      switch (i) {
-      case 0: s = T(T_M_SEGUIR); break;
-      case 1: s = T(T_M_BLANCAS); break;
-      case 2: s = T(T_M_NEGRAS); break;
-      case 3: s = T(T_M_DEMO); break;
-      case 4: snprintf(b, sizeof b, "%s  < %d >", T(T_M_NIVEL), nivel); s = b; break;
-      case 5: s = T(T_M_GIRAR); break;
-      case 6: snprintf(b, sizeof b, "%s  < %s >", T(T_M_IDIOMA), T(T_IDIOMA)); s = b; break;
-      }
-      bool gris = (i == 0 && (fin || !iniciada));
-      if (i == menu_i) rect(x + 10, yy - 4, w - 20, 26, OSCURA);
-      texto(x + 24, yy, s, gris ? TENUE : (i == menu_i ? TEXTO : TENUE));
+  texto(x + 54, y + 16, titulo, TEXTO, true);
+  for (size_t i = 0; i < items.size(); ++i) {
+      int yy = y + 58 + int(i) * 30;
+      if (int(i) == activo) rect(x + 10, yy - 4, w - 20, 26, OSCURA);
+      texto(x + 24, yy, items[i].c_str(), gris[i] ? mezcla(PANEL, TENUE, 8) : (int(i) == activo ? TEXTO : TENUE));
   }
+  if (pie) texto(x + 24, y + h - 30, pie, mezcla(PANEL, TENUE, 10));
+}
+
+static const int MENU_N = 7;
+static void dibujar_menu() {
+  char b[64]; texto_elo(b, sizeof b);
+  std::vector<std::string> it = { T(T_M_SEGUIR), T(T_M_BLANCAS), T(T_M_NEGRAS), T(T_M_DEMO),
+      std::string(b) + "   < >", T(T_M_OPCIONES), T(T_M_CREDITOS) };
+  std::vector<bool> g(MENU_N, false); g[0] = fin || !iniciada;
+  lista("Retrofish", it, menu_i, g, menu_i == 4 ? T(T_ELO_NOTA) : nullptr);
+}
+
+static const int OPC_N = 8;
+static std::string valor(const char* nombre, const char* v) { return std::string(nombre) + ":  < " + v + " >"; }
+static void dibujar_opciones() {
+  std::vector<std::string> it = {
+      valor(T(T_O_TEMA), TEMAS[aj.tema].nombre[aj.idioma]),
+      valor(T(T_O_JUGADAS), aj.ver_jugadas ? T(T_SI) : T(T_NO)),
+      valor(T(T_O_COORD), aj.coordenadas ? T(T_SI) : T(T_NO)),
+      valor(T(T_O_EVAL), aj.evaluacion ? T(T_SI) : T(T_NO)),
+      valor(T(T_O_CORONAR), aj.auto_dama ? T(T_DAMA) : T(T_ELEGIR)),
+      valor(T(T_O_IDIOMA), T(T_IDIOMA)),
+      T(T_O_GIRAR), T(T_O_VOLVER) };
+  lista(T(T_M_OPCIONES), it, opc_i, std::vector<bool>(OPC_N, false), nullptr);
+}
+
+static void dibujar_creditos() {
+  const int w = 420, h = 300, x = BX + 4 * S - w / 2, y = BY + 4 * S - h / 2;
+  caja(x, y, w, h);
+  dibujar_pez(x + 16, y + 12, 2);
+  texto(x + 54, y + 16, T(T_M_CREDITOS), TEXTO, true);
+  char b[96];
+  snprintf(b, sizeof b, "Retrofish %s · %s", VERSION, plataforma);
+  int yy = y + 60;
+  texto(x + 20, yy, b, ACENTO); yy += 24;
+  snprintf(b, sizeof b, "%s Alejandro Clatza", T(T_POR));
+  texto(x + 20, yy, b, TEXTO); yy += 22;
+  texto(x + 20, yy, "github.com/clatza/retrofish", TENUE); yy += 20;
+  texto(x + 20, yy, "clatza.github.io/retrofish", TENUE); yy += 30;
+  texto(x + 20, yy, T(T_MOTOR), TEXTO); yy += 20;
+  texto(x + 20, yy, "T. Romstad, M. Costalba, J. Kiiski,", TENUE); yy += 20;
+  texto(x + 20, yy, "G. Linscott et al.", TENUE); yy += 26;
+  texto(x + 20, yy, T(T_FUENTES), TENUE); yy += 20;
+  texto(x + 20, yy, T(T_LIC), TENUE);
+  texto(x + w - 20 - ancho_texto(T(T_VOLVER_B)), y + h - 28, T(T_VOLVER_B), mezcla(PANEL, TENUE, 10));
 }
 
 static void dibujar_coronar() {
@@ -283,23 +362,46 @@ static void dibujar_fin() {
   texto(x + (w - ancho_texto(T(T_FIN_AYUDA))) / 2, y + 48, T(T_FIN_AYUDA), TENUE);
 }
 
+static void dibujar_portada() {
+  // tablero tenue de fondo
+  for (int j = 0; j < P->alto; j += 40)
+      for (int i = 0; i < P->ancho; i += 40)
+          rect(i, j, 40, 40, ((i / 40 + j / 40) & 1) ? FONDO : mezcla(FONDO, OSCURA, 3));
+  dibujar_pez(P->ancho / 2 - 64, 44, 8);
+  centrado(184, "Retrofish", TEXTO, true);
+  char b[96];
+  snprintf(b, sizeof b, "%s %s", T(T_PORTADA), plataforma);
+  centrado(220, b, ACENTO);
+  snprintf(b, sizeof b, "%s Alejandro Clatza", T(T_POR));
+  centrado(262, b, TEXTO);
+  centrado(284, "github.com/clatza/retrofish", TENUE);
+  if ((cuadros / 30) & 1) centrado(350, T(T_PULSA), TEXTO, true);
+  snprintf(b, sizeof b, "%s · GPLv3", VERSION);
+  centrado(440, b, mezcla(FONDO, TENUE, 9));
+}
+
 bool dibujar(Pantalla& p) {
   if (!sucio) return false;
   sucio = false;
   P = &p;
   rect(0, 0, p.ancho, p.alto, FONDO);
+  if (modo == PORTADA) { dibujar_portada(); return true; }
   dibujar_tablero();
   dibujar_panel();
   if (modo == MENU) dibujar_menu();
+  else if (modo == OPCIONES) dibujar_opciones();
+  else if (modo == CREDITOS) dibujar_creditos();
   else if (modo == CORONAR) dibujar_coronar();
   else if (fin) dibujar_fin();
   return true;
 }
 
 // ---------------------------------------------------------------- lógica
-void iniciar() {
+void iniciar(const char* nombre_plataforma) {
+  plataforma = nombre_plataforma;
   extra = utf8(FUENTE_EXTRA);
-  modo = MENU; menu_i = 1; sucio = true;
+  aplicar_tema(aj.tema);
+  modo = PORTADA; menu_i = 1; sucio = true;
 }
 
 static void nueva(bool blancas, bool es_demo) {
@@ -325,7 +427,11 @@ static void pulsar_a() {
   if (fin || turno_motor()) return;
   for (const auto& j : destinos)
       if (j.hasta == cursor) {
-          if (j.promocion) {                     // varias jugadas con el mismo destino: elegir pieza
+          if (j.promocion) {
+              if (aj.auto_dama) {
+                  for (const auto& k : destinos)
+                      if (k.hasta == cursor && k.promocion == 5) { Motor::jugar(k); tras_jugada(); return; }
+              }
               opciones_coronar.clear();
               for (const auto& k : destinos) if (k.hasta == cursor) opciones_coronar.push_back(k);
               coronar_i = 0; modo = CORONAR;
@@ -342,29 +448,67 @@ static void pulsar_a() {
   } else { sel = -1; destinos.clear(); }
 }
 
+// Elo: de 50 en 50 entre ELO_MIN y ELO_MAX; después de ELO_MAX viene "sin límite" (0)
+static void cambiar_elo(int d) {
+  int e = aj.elo ? aj.elo : Motor::ELO_MAX + 50;
+  e += d * 50;
+  if (e < Motor::ELO_MIN) e = Motor::ELO_MIN;
+  if (e > Motor::ELO_MAX + 50) e = Motor::ELO_MAX + 50;
+  aj.elo = e > Motor::ELO_MAX ? 0 : e;
+}
+
+static int lr(uint32_t b) { return (b & B_DER) ? 1 : (b & B_IZQ) ? -1 : 0; }
+
 void cuadro(uint32_t b) {
   ++cuadros;
   if (b) sucio = true;
 
-  if (modo == MENU) {
+  switch (modo) {
+  case PORTADA:
+      if (cuadros % 30 == 0) sucio = true;           // parpadeo de "Pulsa START"
+      if (b & (B_START | B_A)) { modo = MENU; menu_i = 1; }
+      return;
+
+  case MENU:
       if (b & B_ARRIBA) menu_i = (menu_i + MENU_N - 1) % MENU_N;
       if (b & B_ABAJO) menu_i = (menu_i + 1) % MENU_N;
-      if (menu_i == 4 && (b & (B_IZQ | B_DER))) nivel = (b & B_IZQ) ? (nivel > 1 ? nivel - 1 : 1) : (nivel < 8 ? nivel + 1 : 8);
-      if (menu_i == 6 && (b & (B_IZQ | B_DER | B_A))) idioma ^= 1;
+      if (menu_i == 4 && lr(b)) cambiar_elo(lr(b));
       if (b & B_A) {
           switch (menu_i) {
           case 0: if (iniciada && !fin) modo = JUEGO; break;
           case 1: nueva(true, false); break;
           case 2: nueva(false, false); break;
           case 3: nueva(true, true); break;
-          case 5: girado = !girado; break;
+          case 5: modo = OPCIONES; opc_i = 0; break;
+          case 6: modo = CREDITOS; break;
           }
       }
       if ((b & (B_B | B_START)) && iniciada && !fin) modo = JUEGO;
       return;
+
+  case OPCIONES: {
+      if (b & B_ARRIBA) opc_i = (opc_i + OPC_N - 1) % OPC_N;
+      if (b & B_ABAJO) opc_i = (opc_i + 1) % OPC_N;
+      int d = lr(b);
+      if (!d && (b & B_A) && opc_i < 6) d = 1;
+      if (d) switch (opc_i) {
+          case 0: aj.tema = (aj.tema + N_TEMAS + d) % N_TEMAS; aplicar_tema(aj.tema); break;
+          case 1: aj.ver_jugadas = !aj.ver_jugadas; break;
+          case 2: aj.coordenadas = !aj.coordenadas; break;
+          case 3: aj.evaluacion = !aj.evaluacion; break;
+          case 4: aj.auto_dama = !aj.auto_dama; break;
+          case 5: aj.idioma ^= 1; break;
+      }
+      if ((b & B_A) && opc_i == 6) girado = !girado;
+      if (((b & B_A) && opc_i == 7) || (b & (B_B | B_START))) modo = MENU;
+      return;
   }
 
-  if (modo == CORONAR) {
+  case CREDITOS:
+      if (b & (B_A | B_B | B_START)) modo = MENU;
+      return;
+
+  case CORONAR: {
       int n = int(opciones_coronar.size());
       if (b & B_IZQ) coronar_i = (coronar_i + n - 1) % n;
       if (b & B_DER) coronar_i = (coronar_i + 1) % n;
@@ -378,7 +522,10 @@ void cuadro(uint32_t b) {
       return;
   }
 
-  // modo JUEGO
+  case JUEGO:
+      break;
+  }
+
   if (b & B_START) { Motor::detener(); modo = MENU; menu_i = fin ? 1 : 0; sucio = true; return; }
   if (b & B_ARRIBA) mover_cursor(0, 1);
   if (b & B_ABAJO) mover_cursor(0, -1);
@@ -396,7 +543,7 @@ void cuadro(uint32_t b) {
   // turno del motor
   if (!fin && turno_motor()) {
       if (espera > 0) { --espera; return; }
-      if (!Motor::pensando()) { Motor::pensar(nivel); sucio = true; }
+      if (!Motor::pensando()) { Motor::pensar(aj.elo); sucio = true; }
       else if (Motor::listo()) {
           Motor::jugar(Motor::mejor());
           tras_jugada();

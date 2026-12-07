@@ -15,7 +15,8 @@ enum Boton : uint32_t {
 struct Pantalla { uint16_t* px; int ancho, alto; };   // ancho = 640, alto = 480
 
 namespace Juego {
-void iniciar();                       // después de Motor::iniciar()
+// después de Motor::iniciar(); plataforma = nombre de la consola para la portada ("Dreamcast")
+void iniciar(const char* plataforma);
 void cuadro(uint32_t pulsados);       // una vez por cuadro (60 Hz), con los botones recién pulsados
 bool dibujar(Pantalla& p);            // dibuja si hubo cambios; devuelve true si dibujó
 }

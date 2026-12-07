@@ -3,6 +3,7 @@
   Licencia: GPLv3 (deriva de Stockfish).
 */
 #include "motor.h"
+#include <cmath>
 #include <deque>
 #include <memory>
 #include <iostream>
@@ -24,9 +25,14 @@ namespace Motor {
 
 static const char* INICIAL = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
-// Presupuesto de nodos y Elo nominal (UCI_Elo de Stockfish) por nivel
-static const int ELO[9]   = { 0, 1350, 1500, 1700, 1900, 2100, 2300, 2500, 0 };
-static const int NODOS[9] = { 0, 5000, 10000, 20000, 40000, 80000, 120000, 160000, 240000 };
+// Fuerza: Elo nominal de Stockfish (UCI_Elo, 1350 a 2850) o 0 = sin límite.
+// Presupuesto de nodos por jugada: de 5,000 (1350) a 240,000 (sin límite), creciendo en escala geométrica.
+unsigned nodos_para(int elo) {
+  if (elo <= 0 || elo > ELO_MAX) return 240000;
+  if (elo < ELO_MIN) elo = ELO_MIN;
+  double t = double(elo - ELO_MIN) / (ELO_MAX - ELO_MIN);
+  return unsigned(5000.0 * std::pow(40.0, t));
+}
 
 static std::unique_ptr<std::deque<StateInfo>> estados;
 static Position pos;
@@ -39,7 +45,6 @@ static int eval_blancas = 0;
 struct Nulo : std::streambuf { int overflow(int c) override { return c; } };
 static Nulo nulo;
 
-int elo_nivel(int nivel) { return ELO[nivel]; }
 
 void iniciar() {
   std::cout.rdbuf(&nulo);          // las líneas "info" y "bestmove" no hacen falta
@@ -176,12 +181,11 @@ bool ultima(int& desde, int& hasta) {
   return true;
 }
 
-void pensar(int nivel) {
+void pensar(int elo) {
   detener();
-  if (nivel < 1) nivel = 1;
-  if (nivel > 8) nivel = 8;
-  Options["UCI_LimitStrength"] = std::string(ELO[nivel] ? "true" : "false");
-  if (ELO[nivel]) Options["UCI_Elo"] = std::to_string(ELO[nivel]);
+  bool limitar = elo >= ELO_MIN && elo <= ELO_MAX;
+  Options["UCI_LimitStrength"] = std::string(limitar ? "true" : "false");
+  if (limitar) Options["UCI_Elo"] = std::to_string(elo);
 
   // Stockfish se queda con la lista de estados: se le pasa una copia reconstruida
   StateListPtr copia(new std::deque<StateInfo>(1));
@@ -193,7 +197,7 @@ void pensar(int nivel) {
   }
   Search::LimitsType limites;
   limites.startTime = now();
-  limites.nodes = NODOS[nivel];
+  limites.nodes = nodos_para(elo);
   RF_ui_done = false;
   buscando = true;
   Threads.start_thinking(p, copia, limites);

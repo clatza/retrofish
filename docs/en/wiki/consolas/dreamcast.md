@@ -14,40 +14,44 @@
 The interface is shared by every console (the repository's `ui/` folder): it draws into a memory
 buffer, and each console only provides input and the copy to the screen.
 
+Since v2 the interface is Retrofish's **base template**: the same design, menus and settings will
+be reused on the other consoles.
+
+- **Title screen** with the fish, console, author and repository; **credits** with Retrofish,
+  Stockfish 11 (GPLv3, its authors) and the DejaVu font.
 - **Modes:** play as white, play as black, and demo (the engine against itself).
+- **Strength set by Elo**, in steps of 50 from 1350 to 2850, plus "max" (unlimited). The chosen
+  Elo is always shown in the panel.
+- **Options:** colour theme (Retrofish, Wood, Ocean, Grey, Console), show legal moves,
+  coordinates, evaluation, promotion by choice or always queen, language (Spanish/English) and
+  flip board. None costs performance: they only change colours or what is drawn, and the screen is
+  redrawn only when something changes.
 - **Controls:** D-pad or stick moves the cursor, A picks and moves, B drops the piece,
   X takes back, Y flips the board, START opens the menu.
-- **Interface:** legal moves marked, last move highlighted, king in check in red, move list in
-  algebraic notation, evaluation, node count while thinking, promotion piece choice, detection of
-  mate, stalemate, 50 moves, threefold repetition and insufficient material.
-- **Languages:** Spanish and English.
+- **Game:** legal moves marked, last move highlighted, king in check in red, move list in
+  algebraic notation, evaluation, node count while thinking, detection of mate, stalemate,
+  50 moves, threefold repetition and insufficient material.
 - **Graphics:** pixel-art pieces generated from DejaVu Sans chess glyphs (free licence) and the logo
   fish; the queen was drawn by hand. Generator: `tools/ui_recursos.py`.
 
-| Level | Stockfish nominal Elo (`UCI_Elo`) | Nodes per move |
-|---|---|---|
-| 1 | 1350 | 5,000 |
-| 2 | 1500 | 10,000 |
-| 3 | 1700 | 20,000 |
-| 4 | 1900 | 40,000 |
-| 5 | 2100 | 80,000 |
-| 6 | 2300 | 120,000 |
-| 7 | 2500 | 160,000 |
-| 8 | unlimited | 240,000 |
-
-The Elo in the table is Stockfish's own calibration, not a Retrofish measurement: the real Elo of
-each level on each console will be measured separately. At about 28,700 nodes per second on
-Dreamcast, level 8 thinks for about 8 seconds per move.
+Strength uses Stockfish's `UCI_Elo` plus a per-move node budget growing from 5,000 (1350) to
+240,000 (max). That Elo is Stockfish's nominal calibration, not a Retrofish measurement: the real
+Elo on each console will be measured separately. At about 28,700 nodes per second on Dreamcast,
+"max" thinks for about 8 seconds per move.
 
 Preview rendered on PC with the same interface code (not an emulator screenshot):
 
-![Menu](../../assets/capturas/ui-vista-previa-menu.png)
+![Title screen](../../assets/capturas/ui-vista-previa-portada.png)
+![Menu with Elo](../../assets/capturas/ui-vista-previa-elo-1850.png)
+![Options (Ocean theme)](../../assets/capturas/ui-vista-previa-opciones.png)
+![Credits](../../assets/capturas/ui-vista-previa-creditos.png)
 ![Game](../../assets/capturas/ui-vista-previa-partida.png)
 ![Demo ending in mate](../../assets/capturas/ui-vista-previa-mate.png)
 
 | Version | Changes | Result |
 |---|---|---|
-| v1 | First version of the game | Pending test in Flycast |
+| v1 | First version of the game | Tested by Alejandro in Flycast: fine overall |
+| v2 | Base template: title screen, credits, adjustable Elo, options and themes | Pending test |
 
 ## Benchmark
 

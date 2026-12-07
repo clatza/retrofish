@@ -34,7 +34,7 @@ static void paso(uint32_t b) {
 
 int main(int argc, char** argv) {
   Motor::iniciar();
-  Juego::iniciar();
+  Juego::iniciar("PC");
   paso(0);
   std::istringstream g(argv[1]);
   std::string t, dir = argv[2];

@@ -39,7 +39,7 @@ static uint32_t leer_control() {
 static void* app(void*) {
   Pantalla p{ bufer, 640, 480 };
   Motor::iniciar();
-  Juego::iniciar();
+  Juego::iniciar("Dreamcast");
   const uint32_t CRUCETA = B_ARRIBA | B_ABAJO | B_IZQ | B_DER;
   uint32_t antes = 0;
   int repetir = 0;
