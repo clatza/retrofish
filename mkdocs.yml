@@ -8,7 +8,7 @@ edit_uri: edit/main/docs/es/
 docs_dir: docs/es
 site_dir: site
 copyright: >
-  Textos bajo CC BY 4.0 · Código bajo GPLv3 · Jesús Alejandro Rasgado Clatza
+  Textos bajo CC BY 4.0 · Código bajo GPLv3 · Sin BIOS ni juegos comerciales (<a href="/retrofish/legal/">aviso legal</a>) · Jesús Alejandro Rasgado Clatza
   (<a href="https://orcid.org/0009-0001-9013-6897">ORCID</a>)
 
 theme:
@@ -113,5 +113,7 @@ nav:
       - Entorno de pruebas: wiki/metodologia/entorno.md
   - Bitácora:
     - blog/index.md
+  - Descargas: descargas.md
   - Publicaciones: publicaciones.md
   - Acerca de: acerca.md
+  - Aviso legal: legal.md

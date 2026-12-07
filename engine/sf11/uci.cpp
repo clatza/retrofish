@@ -31,6 +31,10 @@
 #include "timeman.h"
 #include "tt.h"
 #include "uci.h"
+#include "retrofish.h"
+
+uint64_t RF_bench_nodes = 0;
+int64_t RF_bench_ms = 0;
 #include "syzygy/tbprobe.h"
 
 using namespace std;
@@ -173,6 +177,9 @@ namespace {
     }
 
     elapsed = now() - elapsed + 1; // Ensure positivity to avoid a 'divide by zero'
+
+    RF_bench_nodes = nodes;   // Retrofish: resultados para la interfaz de cada consola
+    RF_bench_ms = elapsed;
 
     dbg_print(); // Just before exiting
 

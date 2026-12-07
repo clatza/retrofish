@@ -28,4 +28,10 @@
 // Tamaño fijo de la tabla de transposición en KB (si se define, ignora la opción Hash)
 // #define RF_TT_KB 512
 
+#include <cstdint>
+
+// Resultados del último bench (los usa la interfaz de cada consola)
+extern uint64_t RF_bench_nodes;
+extern int64_t RF_bench_ms;
+
 #endif
