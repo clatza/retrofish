@@ -34,6 +34,8 @@
 #include "uci.h"
 #include "retrofish.h"
 
+std::vector<std::string> RF_diag_fens;
+std::vector<int> RF_diag_evals;
 uint64_t RF_bench_nodes = 0;
 uint64_t RF_bench_pos_nodes[RF_BENCH_MAX_POS];
 int RF_bench_pos_count = 0;
@@ -227,6 +229,7 @@ namespace {
     std::istringstream args("1 1 13");
     Position bp;
     vector<string> list = setup_bench(bp, args);
+    RF_diag_fens.clear(); RF_diag_evals.clear();
     Threads.main()->contempt = SCORE_ZERO;
     int64_t sum = 0; int n = 0; uint64_t keys = 0;
     for (const auto& cmd : list) {
@@ -234,7 +237,11 @@ namespace {
         string fen = cmd.substr(13);
         StateInfo s2;
         p.set(fen, false, &s2, Threads.main());
-        if (!p.checkers()) { sum += Eval::evaluate(p); ++n; }
+        if (!p.checkers()) {
+            int e = Eval::evaluate(p); sum += e; ++n;
+            RF_diag_fens.push_back(fen); RF_diag_evals.push_back(e);
+            if (std::getenv("RF_DUMP")) std::cout << "TRACE " << Eval::rf_trace_compact(p) << "\n";
+        }
         keys ^= p.key();
     }
     o << "eval: n=" << n << " suma=" << sum << "\n";

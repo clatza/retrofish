@@ -34,6 +34,11 @@ configuration and shows the result on screen. Distributed as `.cdi` (Flycast, OD
     signature) and threaded TT clearing (v4: same nodes on Dreamcast). v5 checks values on the console
     that must be identical on any platform.
 
+    v5 showed move generation (perft) and Zobrist keys are identical, but the **static evaluation**
+    is not: the problem is in the evaluation, not the search.
+
+    ![v5 diagnostics on Flycast](../../assets/capturas/dc-flycast-diag-v5.png)
+
 ## Problems found
 
 ### 1. Stack overflow (v1 and v2)
@@ -58,4 +63,5 @@ on its own 256 KB thread. `RF_KOS_THREADS` option in the engine.
 | v2 | Stack via pthreads | Same: the call is a no-op in KOS |
 | v3 | Native KOS threads | Completes the bench; different signature |
 | v4 | Single-thread TT clear + per-position diagnostics | Same nodes as v3: the TT was not the cause. 44 of 46 positions differ |
-| v5 | Portability diagnostics (options, perft, evaluation, Zobrist) | Pending test |
+| v5 | Portability diagnostics (options, perft, evaluation, Zobrist) | Options, perft and Zobrist identical; **static evaluation differs** (sum 8,018 vs 8,335) |
+| v6 | Term-by-term evaluation comparison against PC | Pending test |

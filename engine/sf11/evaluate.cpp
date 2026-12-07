@@ -886,3 +886,23 @@ std::string Eval::trace(const Position& pos) {
 
   return ss.str();
 }
+
+
+/// Retrofish: igual que trace(), pero devuelve los términos como enteros
+/// "t:mgB,egB,mgN,egN;..." (en unidades internas) para comparar plataformas.
+std::string Eval::rf_trace_compact(const Position& pos) {
+
+  if (pos.checkers())
+      return "check";
+
+  std::memset(scores, 0, sizeof(scores));
+  pos.this_thread()->contempt = SCORE_ZERO;
+  Value v = Evaluation<TRACE>(pos).value();
+
+  std::stringstream ss;
+  for (int t = 0; t < TERM_NB; ++t)
+      ss << t << ":" << int(mg_value(scores[t][WHITE])) << "," << int(eg_value(scores[t][WHITE]))
+         << "," << int(mg_value(scores[t][BLACK])) << "," << int(eg_value(scores[t][BLACK])) << ";";
+  ss << "v:" << int(v);
+  return ss.str();
+}

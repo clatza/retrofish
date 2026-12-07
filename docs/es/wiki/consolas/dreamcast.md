@@ -32,7 +32,10 @@ ODE o CD-R) y como `.elf`/`.bin` (DreamShell).
     **Descartado en PC:** `double` de 32 bits (se compiló en PC cambiando `double` por `float`: misma
     firma), GCC 14 con las opciones de KallistiOS (misma firma), memoria sin inicializar (glibc con
     `perturb`: misma firma) y el borrado de la TT con hilos (v4: mismos nodos en Dreamcast).
-    La v5 revisa en la consola valores que deben ser idénticos en cualquier plataforma.
+    La v5 mostró que la generación de jugadas (perft) y las claves Zobrist son idénticas, pero la
+    **evaluación estática** no: el problema está en la evaluación, no en la búsqueda.
+
+    ![Diagnóstico v5 en Flycast](../../assets/capturas/dc-flycast-diag-v5.png)
 
 ## Problemas encontrados
 
@@ -58,4 +61,5 @@ correr la aplicación en un hilo propio de 256 KB. Opción `RF_KOS_THREADS` en e
 | v2 | Pila vía pthreads | Igual: la función no hace nada en KOS |
 | v3 | Hilos nativos de KOS | Completa el bench; firma distinta |
 | v4 | TT borrada en un hilo + diagnóstico por posición | Mismos nodos que v3: la TT no era la causa. 44 de 46 posiciones difieren |
-| v5 | Diagnóstico de portabilidad (opciones, perft, evaluación, Zobrist) | Pendiente de prueba |
+| v5 | Diagnóstico de portabilidad (opciones, perft, evaluación, Zobrist) | Opciones, perft y Zobrist idénticos; **la evaluación estática difiere** (suma 8,018 contra 8,335) |
+| v6 | Comparación de la evaluación término a término contra PC | Pendiente de prueba |

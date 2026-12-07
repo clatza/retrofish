@@ -36,5 +36,11 @@ extern int64_t RF_bench_ms;
 #define RF_BENCH_MAX_POS 64
 extern uint64_t RF_bench_pos_nodes[RF_BENCH_MAX_POS];  // nodos por posición
 extern int RF_bench_pos_count;
+#ifdef __cplusplus
+#include <string>
+#include <vector>
+extern std::vector<std::string> RF_diag_fens;  // posiciones del diagnóstico (sin jaque)
+extern std::vector<int> RF_diag_evals;         // evaluación estática de cada una
+#endif
 
 #endif

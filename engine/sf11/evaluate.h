@@ -32,6 +32,7 @@ namespace Eval {
 constexpr Value Tempo = Value(28); // Must be visible to search
 
 std::string trace(const Position& pos);
+std::string rf_trace_compact(const Position& pos); // Retrofish: términos como enteros
 
 Value evaluate(const Position& pos);
 }
