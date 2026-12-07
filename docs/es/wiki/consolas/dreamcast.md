@@ -20,16 +20,19 @@ ODE o CD-R) y como `.elf`/`.bin` (DreamShell).
 | Fecha | Versión | Dónde | Tiempo | Nodos | NPS | Firma |
 |---|---|---|---|---|---|---|
 | 2026-12-07 | v3 | Flycast (emulador) | 159.6 s | 4,596,407 | 28,800 | Distinta (esperada 4,319,411) |
+| 2026-12-07 | v4 | Flycast (emulador) | 159.6 s | 4,596,407 | 28,798 | Distinta; difiere desde la posición 1 (185,030 contra 85,102) |
 | — | — | Consola real | Pendiente | | | |
 
 ![Resultado del bench v3 en Flycast](../../assets/capturas/dc-flycast-bench-resultado-v3.png)
 
 !!! warning "Firma distinta: en investigación"
     El motor completa el bench, pero visita más nodos que en PC. Hasta que la firma coincida, el NPS
-    es indicativo y no se usará para estimar Elo. Hipótesis: el tipo `double` es de 32 bits en la
-    configuración estándar de KallistiOS (`-m4-single-only`), o el borrado de la tabla de transposición
-    con hilos auxiliares. La versión v4 borra la tabla en un solo hilo y muestra en qué posición
-    aparece la primera diferencia.
+    es indicativo y no se usará para estimar Elo.
+
+    **Descartado en PC:** `double` de 32 bits (se compiló en PC cambiando `double` por `float`: misma
+    firma), GCC 14 con las opciones de KallistiOS (misma firma), memoria sin inicializar (glibc con
+    `perturb`: misma firma) y el borrado de la TT con hilos (v4: mismos nodos en Dreamcast).
+    La v5 revisa en la consola valores que deben ser idénticos en cualquier plataforma.
 
 ## Problemas encontrados
 
@@ -54,4 +57,5 @@ correr la aplicación en un hilo propio de 256 KB. Opción `RF_KOS_THREADS` en e
 | v1 | Primera compilación | Se cierra al buscar (pila de 32 KB) |
 | v2 | Pila vía pthreads | Igual: la función no hace nada en KOS |
 | v3 | Hilos nativos de KOS | Completa el bench; firma distinta |
-| v4 | TT borrada en un hilo + diagnóstico por posición | Pendiente de prueba |
+| v4 | TT borrada en un hilo + diagnóstico por posición | Mismos nodos que v3: la TT no era la causa. 44 de 46 posiciones difieren |
+| v5 | Diagnóstico de portabilidad (opciones, perft, evaluación, Zobrist) | Pendiente de prueba |

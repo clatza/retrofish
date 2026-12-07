@@ -20,16 +20,19 @@ configuration and shows the result on screen. Distributed as `.cdi` (Flycast, OD
 | Date | Version | Where | Time | Nodes | NPS | Signature |
 |---|---|---|---|---|---|---|
 | 2026-12-07 | v3 | Flycast (emulator) | 159.6 s | 4,596,407 | 28,800 | Different (expected 4,319,411) |
+| 2026-12-07 | v4 | Flycast (emulator) | 159.6 s | 4,596,407 | 28,798 | Different; diverges from position 1 (185,030 vs 85,102) |
 | — | — | Real console | Pending | | | |
 
 ![Bench v3 result on Flycast](../../assets/capturas/dc-flycast-bench-resultado-v3.png)
 
 !!! warning "Different signature: under investigation"
     The engine completes the bench but visits more nodes than on PC. Until the signature matches, NPS
-    is indicative only and will not be used to estimate Elo. Hypotheses: `double` is 32-bit in
-    KallistiOS's standard configuration (`-m4-single-only`), or clearing the transposition table with
-    helper threads. Version v4 clears the table on a single thread and shows the first position
-    where the counts diverge.
+    is indicative only and will not be used to estimate Elo.
+
+    **Ruled out on PC:** 32-bit `double` (built on PC replacing `double` with `float`: same signature),
+    GCC 14 with KallistiOS flags (same signature), uninitialized memory (glibc `perturb`: same
+    signature) and threaded TT clearing (v4: same nodes on Dreamcast). v5 checks values on the console
+    that must be identical on any platform.
 
 ## Problems found
 
@@ -54,4 +57,5 @@ on its own 256 KB thread. `RF_KOS_THREADS` option in the engine.
 | v1 | First build | Crashes when searching (32 KB stack) |
 | v2 | Stack via pthreads | Same: the call is a no-op in KOS |
 | v3 | Native KOS threads | Completes the bench; different signature |
-| v4 | Single-thread TT clear + per-position diagnostics | Pending test |
+| v4 | Single-thread TT clear + per-position diagnostics | Same nodes as v3: the TT was not the cause. 44 of 46 positions differ |
+| v5 | Portability diagnostics (options, perft, evaluation, Zobrist) | Pending test |

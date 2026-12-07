@@ -62,6 +62,17 @@ static void* app(void*) {
   Search::clear();
   printf("Motor listo.\n");
 
+  {
+    printf("\nDiagnostico (comparar con PC):\n");
+    char d0[] = "retrofish", d1[] = "rfdiag";
+    char* dargv[] = { d0, d1 };
+    UCI::loop(2, dargv);
+    printf("PC: Contempt=24 Hash=16 Threads=1 Threads.size=1\n");
+    printf("PC: eval n=44 suma=8335, zobrist 6b46d27a270bea5a\n");
+    printf("Pulsa START para seguir con el bench.\n");
+    esperar_start();
+  }
+
   for (;;) {
     printf("Bench: 46 posiciones a profundidad 13.\n");
     printf("Puede tardar varios minutos.\n");

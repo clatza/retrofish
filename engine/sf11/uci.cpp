@@ -198,6 +198,50 @@ namespace {
          << "\nNodes/second    : " << 1000 * nodes / elapsed << endl;
   }
 
+
+  // Retrofish: diagnóstico de portabilidad. Imprime valores que deben ser idénticos
+  // en cualquier plataforma: opciones UCI, perft y suma de evaluaciones estáticas del bench.
+  uint64_t rf_perft(Position& pos, int depth) {
+    if (depth == 0) return 1;
+    uint64_t n = 0;
+    StateInfo st;
+    for (const auto& m : MoveList<LEGAL>(pos)) {
+        if (depth == 1) { ++n; continue; }
+        pos.do_move(m, st);
+        n += rf_perft(pos, depth - 1);
+        pos.undo_move(m);
+    }
+    return n;
+  }
+
+  void rfdiag() {
+    StateInfo st;
+    Position p;
+    std::ostringstream o;
+    o << "Contempt=" << int(Options["Contempt"]) << " Hash=" << int(Options["Hash"])
+      << " Threads=" << int(Options["Threads"]) << " Threads.size=" << Threads.size() << "\n";
+    p.set("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", false, &st, Threads.main());
+    o << "perft(start,4)=" << rf_perft(p, 4) << " (197281)\n";
+    p.set("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", false, &st, Threads.main());
+    o << "perft(kiwipete,3)=" << rf_perft(p, 3) << " (97862)\n";
+    std::istringstream args("1 1 13");
+    Position bp;
+    vector<string> list = setup_bench(bp, args);
+    Threads.main()->contempt = SCORE_ZERO;
+    int64_t sum = 0; int n = 0; uint64_t keys = 0;
+    for (const auto& cmd : list) {
+        if (cmd.find("position fen ") != 0) continue;
+        string fen = cmd.substr(13);
+        StateInfo s2;
+        p.set(fen, false, &s2, Threads.main());
+        if (!p.checkers()) { sum += Eval::evaluate(p); ++n; }
+        keys ^= p.key();
+    }
+    o << "eval: n=" << n << " suma=" << sum << "\n";
+    o << "zobrist xor=" << std::hex << keys << std::dec << "\n";
+    std::cerr << o.str();
+  }
+
 } // namespace
 
 
@@ -253,6 +297,7 @@ void UCI::loop(int argc, char* argv[]) {
       // Do not use these commands during a search!
       else if (token == "flip")     pos.flip();
       else if (token == "bench")    bench(pos, is, states);
+      else if (token == "rfdiag")   rfdiag();
       else if (token == "d")        sync_cout << pos << sync_endl;
       else if (token == "eval")     sync_cout << Eval::trace(pos) << sync_endl;
       else if (token == "compiler") sync_cout << compiler_info() << sync_endl;
