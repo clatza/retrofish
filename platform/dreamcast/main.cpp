@@ -84,6 +84,28 @@ static const char* NOMBRE_TERMINO[] = { "0", "Peones", "Caballos", "Alfiles", "T
   "Rey", "7", "Material", "Desequil.", "Movilidad", "Amenazas", "Pasados", "Espacio",
   "Iniciativa", "Total" };
 
+// Prueba dirigida: término "alfil con peones del mismo color" en kiwipete
+static void prueba_alfiles() {
+  StateInfo st;
+  Position p;
+  p.set("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", false, &st, Threads.main());
+  int malos = 0; uint32_t suma = 0;
+  for (unsigned i = 0; i < (1 << 16); ++i) { suma += PopCnt16[i]; if (PopCnt16[i] != __builtin_popcount(i)) ++malos; }
+  printf("PopCnt16: suma=%lu malos=%d (PC 524288 0)\n", (unsigned long)suma, malos);
+  for (Color c : { WHITE, BLACK }) {
+    Bitboard bishops = p.pieces(c, BISHOP);
+    while (bishops) {
+      Square s = pop_lsb(&bishops);
+      Bitboard pw = p.pieces(c, PAWN);
+      Bitboard m = (DarkSquares & s) ? DarkSquares : ~DarkSquares;
+      printf("%c%d: mismo=%d pc=%d m=%08lx%08lx\n", c == WHITE ? 'B' : 'N', int(s),
+             p.pawns_on_same_color_squares(c, s), popcount(pw & m),
+             (unsigned long)(m >> 32), (unsigned long)(m & 0xffffffffu));
+    }
+  }
+  printf("PC: B11 3, B12 5, N40 5, N54 3\n");
+}
+
 // Compara la evaluación término a término con PC y muestra la primera posición distinta
 static void comparar_evaluacion() {
   int distintas = 0, primera = -1;
@@ -156,6 +178,7 @@ static void* app(void*) {
     printf("PC: Contempt=24 Hash=16 Threads=1 Threads.size=1\n");
     printf("PC: eval n=44 suma=8335, zobrist 6b46d27a270bea5a\n");
     comparar_evaluacion();
+    prueba_alfiles();
     printf("Pulsa START para seguir con el bench.\n");
     esperar_start();
   }

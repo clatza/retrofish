@@ -37,6 +37,11 @@ ODE o CD-R) y como `.elf`/`.bin` (DreamShell).
 
     ![Diagnóstico v5 en Flycast](../../assets/capturas/dc-flycast-diag-v5.png)
 
+    La v6 aisló la diferencia: solo cambia el término de **alfiles**, y la diferencia es un múltiplo exacto
+    de la penalización «alfil con peones en su mismo color» (`BishopPawns`).
+
+    ![Diagnóstico v6 en Flycast](../../assets/capturas/dc-flycast-diag-v6.png)
+
 ## Problemas encontrados
 
 ### 1. Desbordamiento de pila (v1 y v2)
@@ -62,4 +67,5 @@ correr la aplicación en un hilo propio de 256 KB. Opción `RF_KOS_THREADS` en e
 | v3 | Hilos nativos de KOS | Completa el bench; firma distinta |
 | v4 | TT borrada en un hilo + diagnóstico por posición | Mismos nodos que v3: la TT no era la causa. 44 de 46 posiciones difieren |
 | v5 | Diagnóstico de portabilidad (opciones, perft, evaluación, Zobrist) | Opciones, perft y Zobrist idénticos; **la evaluación estática difiere** (suma 8,018 contra 8,335) |
-| v6 | Comparación de la evaluación término a término contra PC | Pendiente de prueba |
+| v6 | Comparación de la evaluación término a término contra PC | 18 de 44 posiciones difieren; **solo el término de alfiles** (penalización de peones en el color del alfil cuenta de más en alfiles de casillas claras) |
+| v7 | Prueba aislada de `pawns_on_same_color_squares` y de la tabla `PopCnt16` | Pendiente de prueba |

@@ -39,6 +39,11 @@ configuration and shows the result on screen. Distributed as `.cdi` (Flycast, OD
 
     ![v5 diagnostics on Flycast](../../assets/capturas/dc-flycast-diag-v5.png)
 
+    v6 isolated the difference: only the **bishops** term changes, by an exact multiple of the
+    "bishop with pawns on its own colour" penalty (`BishopPawns`).
+
+    ![v6 diagnostics on Flycast](../../assets/capturas/dc-flycast-diag-v6.png)
+
 ## Problems found
 
 ### 1. Stack overflow (v1 and v2)
@@ -64,4 +69,5 @@ on its own 256 KB thread. `RF_KOS_THREADS` option in the engine.
 | v3 | Native KOS threads | Completes the bench; different signature |
 | v4 | Single-thread TT clear + per-position diagnostics | Same nodes as v3: the TT was not the cause. 44 of 46 positions differ |
 | v5 | Portability diagnostics (options, perft, evaluation, Zobrist) | Options, perft and Zobrist identical; **static evaluation differs** (sum 8,018 vs 8,335) |
-| v6 | Term-by-term evaluation comparison against PC | Pending test |
+| v6 | Term-by-term evaluation comparison against PC | 18 of 44 positions differ; **only the bishops term** (the same-colour pawn penalty overcounts for light-squared bishops) |
+| v7 | Isolated test of `pawns_on_same_color_squares` and the `PopCnt16` table | Pending test |
