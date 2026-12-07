@@ -42,6 +42,13 @@ theme:
     - toc.follow
 
 extra:
+  social:
+    - icon: fontawesome/solid/heart
+      link: https://github.com/sponsors/clatza
+      name: Apoya Retrofish en GitHub Sponsors
+    - icon: fontawesome/brands/github
+      link: https://github.com/clatza/retrofish
+      name: GitHub
   alternate:
     - name: Español
       link: /retrofish/
@@ -72,6 +79,9 @@ markdown_extensions:
   - toc:
       permalink: true
   - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.highlight
   - pymdownx.superfences:
       custom_fences:

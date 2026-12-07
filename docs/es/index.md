@@ -52,6 +52,13 @@ cada medición y cada publicación con su DOI.
 | Nintendo 64 | Pendiente |
 | Resto de consolas | Pendiente |
 
+## Apoya el proyecto
+
+Retrofish es gratuito y libre. Si te gusta y quieres que siga creciendo, puedes apoyarlo con un
+donativo:
+
+[:fontawesome-solid-heart: Donar con GitHub Sponsors](https://github.com/sponsors/clatza){ .md-button .md-button--primary }
+
 !!! note "Proyecto independiente"
     Retrofish no es un proyecto oficial de Stockfish ni está afiliado a sus autores.
     Stockfish es software libre bajo licencia GPLv3.

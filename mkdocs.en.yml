@@ -8,6 +8,22 @@ copyright: >
   Text under CC BY 4.0 · Code under GPLv3 · No BIOS or commercial games (<a href="/retrofish/en/legal/">legal notice</a>) · Jesús Alejandro Rasgado Clatza
   (<a href="https://orcid.org/0009-0001-9013-6897">ORCID</a>)
 
+extra:
+  social:
+    - icon: fontawesome/solid/heart
+      link: https://github.com/sponsors/clatza
+      name: Support Retrofish on GitHub Sponsors
+    - icon: fontawesome/brands/github
+      link: https://github.com/clatza/retrofish
+      name: GitHub
+  alternate:
+    - name: Español
+      link: /retrofish/
+      lang: es
+    - name: English
+      link: /retrofish/en/
+      lang: en
+
 theme:
   language: en
   palette:
