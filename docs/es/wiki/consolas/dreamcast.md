@@ -20,6 +20,9 @@ servirán para las demás consolas.
 - **Portada** con el pez, la consola, el autor y el repositorio; **créditos** con Retrofish,
   Stockfish 11 (GPLv3, sus autores) y la fuente DejaVu.
 - **Modos:** jugar con blancas, jugar con negras y demostración (el motor contra sí mismo).
+- **Rendimiento** (desde v3): el benchmark estándar de Stockfish dentro del juego (46 posiciones a
+  profundidad 13), con nodos, tiempo, nodos por segundo y comprobación de la firma 4,319,411. El
+  tiempo cuenta solo las búsquedas, y la pantalla se redibuja solo al cambiar de posición.
 - **Fuerza ajustable por Elo**, de 50 en 50 entre 1350 y 2850, más «máx.» (sin límite). El Elo
   elegido se ve siempre en el panel.
 - **Opciones:** tema de colores (Retrofish, Madera, Océano, Grises, Consola), ver jugadas legales,
@@ -45,6 +48,7 @@ Vista previa generada en PC con el mismo código de la interfaz (no es captura d
 ![Menú con Elo](../../assets/capturas/ui-vista-previa-elo-1850.png)
 ![Opciones (tema Océano)](../../assets/capturas/ui-vista-previa-opciones.png)
 ![Créditos](../../assets/capturas/ui-vista-previa-creditos.png)
+![Rendimiento](../../assets/capturas/ui-vista-previa-rendimiento.png)
 ![Partida](../../assets/capturas/ui-vista-previa-partida.png)
 ![Demostración terminada en mate](../../assets/capturas/ui-vista-previa-mate.png)
 
@@ -52,6 +56,7 @@ Vista previa generada en PC con el mismo código de la interfaz (no es captura d
 |---|---|---|
 | v1 | Primera versión del juego | Probada por Alejandro en Flycast: bien en general |
 | v2 | Plantilla base: portada, créditos, Elo ajustable, opciones y temas | Funciona en Flycast (macOS) |
+| v3 | Benchmark dentro del menú («Rendimiento»); primera versión para compartir | Firma correcta en PC; pendiente en Flycast |
 
 ## Benchmark
 

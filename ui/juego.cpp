@@ -13,7 +13,7 @@
 
 namespace Juego {
 
-static const char* VERSION = "v2";
+static const char* VERSION = "v3";
 
 // ---------------------------------------------------------------- colores y temas (RGB565)
 static uint16_t C(uint32_t rgb) {
@@ -50,7 +50,8 @@ enum Txt { T_ELO, T_MAX, T_TU_BLANCAS, T_TU_NEGRAS, T_DEMO, T_TU_TURNO, T_PENSAN
   T_M_SEGUIR, T_M_BLANCAS, T_M_NEGRAS, T_M_DEMO, T_M_OPCIONES, T_M_CREDITOS,
   T_O_TEMA, T_O_JUGADAS, T_O_COORD, T_O_EVAL, T_O_CORONAR, T_O_IDIOMA, T_O_GIRAR, T_O_VOLVER,
   T_SI, T_NO, T_ELEGIR, T_DAMA, T_IDIOMA, T_CORONAR, T_FIN_AYUDA, T_EVAL, T_MATE_C, T_TABLAS_C,
-  T_PORTADA, T_PULSA, T_POR, T_MOTOR, T_LIC, T_FUENTES, T_VOLVER_B, T_ELO_NOTA, T_N };
+  T_PORTADA, T_PULSA, T_POR, T_MOTOR, T_LIC, T_FUENTES, T_VOLVER_B, T_ELO_NOTA,
+  T_M_BENCH, T_B_POS, T_B_NODOS, T_B_TIEMPO, T_B_NPS, T_B_FIRMA, T_B_OK, T_B_MAL, T_B_FOTO, T_B_CANCELAR, T_B_NOTA, T_N };
 static const char* TXT[2][T_N] = {
   { "Elo", "máx.", "Tú: blancas", "Tú: negras", "Demostración", "Tu turno", "Pensando…", "nodos", "¡Jaque!",
     "Mate: ganan blancas", "Mate: ganan negras", "Tablas: ahogado", "Tablas: 50 jugadas",
@@ -59,7 +60,9 @@ static const char* TXT[2][T_N] = {
     "Tema", "Ver jugadas", "Coordenadas", "Evaluación", "Coronar", "Idioma", "Girar tablero", "Volver",
     "sí", "no", "elegir", "dama", "Español", "Coronar", "START: menú", "Eval", "mate", "tablas",
     "Stockfish 11 para", "Pulsa START", "por", "Motor: Stockfish 11 (GPLv3)",
-    "Licencia: GPLv3", "Fuente y piezas: DejaVu", "B: volver", "Elo nominal de Stockfish" },
+    "Licencia: GPLv3", "Fuente y piezas: DejaVu", "B: volver", "Elo nominal de Stockfish",
+    "Rendimiento", "Posición", "Nodos", "Tiempo", "Nodos/s", "Firma", "correcta", "distinta, esperada",
+    "Toma una foto y compártela", "B: cancelar", "46 posiciones a profundidad 13" },
   { "Elo", "max", "You: white", "You: black", "Demo", "Your move", "Thinking…", "nodes", "Check!",
     "Mate: white wins", "Mate: black wins", "Draw: stalemate", "Draw: 50 moves",
     "Draw: repetition", "Draw: material", "A move  B drop", "X take back", "START menu",
@@ -67,7 +70,9 @@ static const char* TXT[2][T_N] = {
     "Theme", "Show moves", "Coordinates", "Evaluation", "Promotion", "Language", "Flip board", "Back",
     "on", "off", "choose", "queen", "English", "Promote", "START: menu", "Eval", "mate", "draw",
     "Stockfish 11 for", "Press START", "by", "Engine: Stockfish 11 (GPLv3)",
-    "Licence: GPLv3", "Font and pieces: DejaVu", "B: back", "Stockfish nominal Elo" } };
+    "Licence: GPLv3", "Font and pieces: DejaVu", "B: back", "Stockfish nominal Elo",
+    "Benchmark", "Position", "Nodes", "Time", "Nodes/s", "Signature", "correct", "differs, expected",
+    "Take a photo and share it", "B: cancel", "46 positions at depth 13" } };
 
 // ---------------------------------------------------------------- ajustes (configurables por el jugador)
 struct Ajustes {
@@ -77,10 +82,10 @@ struct Ajustes {
 static Ajustes aj;
 
 // ---------------------------------------------------------------- estado
-enum Modo { PORTADA, JUEGO, MENU, OPCIONES, CREDITOS, CORONAR };
+enum Modo { PORTADA, JUEGO, MENU, OPCIONES, CREDITOS, CORONAR, BENCH };
 static Modo modo = PORTADA;
 static const char* plataforma = "";
-static int menu_i = 1, opc_i = 0, coronar_i = 0;
+static int menu_i = 1, opc_i = 0, coronar_i = 0, bench_pos_vista = -1;
 static bool humano_blancas = true, demo = false, girado = false, fin = false, sucio = true, iniciada = false;
 static int cursor = 12, sel = -1, cuadros = 0, espera = 0;
 static std::vector<Motor::Jugada> destinos, opciones_coronar;
@@ -298,11 +303,11 @@ static void lista(const char* titulo, const std::vector<std::string>& items, int
   if (pie) texto(x + 24, y + h - 30, pie, mezcla(PANEL, TENUE, 10));
 }
 
-static const int MENU_N = 7;
+static const int MENU_N = 8;
 static void dibujar_menu() {
   char b[64]; texto_elo(b, sizeof b);
   std::vector<std::string> it = { T(T_M_SEGUIR), T(T_M_BLANCAS), T(T_M_NEGRAS), T(T_M_DEMO),
-      std::string(b) + "   < >", T(T_M_OPCIONES), T(T_M_CREDITOS) };
+      std::string(b) + "   < >", T(T_M_BENCH), T(T_M_OPCIONES), T(T_M_CREDITOS) };
   std::vector<bool> g(MENU_N, false); g[0] = fin || !iniciada;
   lista("Retrofish", it, menu_i, g, menu_i == 4 ? T(T_ELO_NOTA) : nullptr);
 }
@@ -362,6 +367,56 @@ static void dibujar_fin() {
   texto(x + (w - ancho_texto(T(T_FIN_AYUDA))) / 2, y + 48, T(T_FIN_AYUDA), TENUE);
 }
 
+static std::string miles(unsigned long long n) {     // 1234567 -> 1,234,567
+  std::string d = std::to_string(n), r;
+  for (size_t i = 0; i < d.size(); ++i) {
+      if (i && (d.size() - i) % 3 == 0) r += ',';
+      r += d[i];
+  }
+  return r;
+}
+
+static void dibujar_bench() {
+  const Motor::Bench& b = Motor::bench();
+  for (int j = 0; j < P->alto; j += 40)
+      for (int i = 0; i < P->ancho; i += 40)
+          rect(i, j, 40, 40, ((i / 40 + j / 40) & 1) ? FONDO : mezcla(FONDO, OSCURA, 3));
+  const int w = 480, h = 400, x = (P->ancho - w) / 2, y = (P->alto - h) / 2;
+  caja(x, y, w, h);
+  dibujar_pez(x + 20, y + 16, 3);
+  texto(x + 80, y + 18, T(T_M_BENCH), TEXTO, true);
+  char l[96];
+  snprintf(l, sizeof l, "Stockfish 11 lite · %s", plataforma);
+  texto(x + 80, y + 46, l, ACENTO);
+  texto(x + 30, y + 86, T(T_B_NOTA), TENUE);
+  // barra de avance
+  const int bx = x + 30, by = y + 116, bw = w - 60, bh = 18;
+  rect(bx, by, bw, bh, mezcla(PANEL, FONDO, 8));
+  int hechas = b.terminado ? b.total : (b.posicion > 0 ? b.posicion - 1 : 0);
+  if (b.total) rect(bx, by, bw * hechas / b.total, bh, OSCURA);
+  marco(bx, by, bw, bh, 1, TENUE);
+  unsigned long long nps = b.ms > 0 ? b.nodos * 1000ULL / (unsigned long long)b.ms : 0;
+  int yy = y + 152;
+  snprintf(l, sizeof l, "%-10s %d / %d", T(T_B_POS), b.posicion, b.total);
+  texto(x + 30, yy, l, TEXTO); yy += 26;
+  snprintf(l, sizeof l, "%-10s %s", T(T_B_NODOS), miles(b.nodos).c_str());
+  texto(x + 30, yy, l, TEXTO); yy += 26;
+  snprintf(l, sizeof l, "%-10s %lld.%01lld s", T(T_B_TIEMPO), b.ms / 1000, (b.ms % 1000) / 100);
+  texto(x + 30, yy, l, TEXTO); yy += 26;
+  snprintf(l, sizeof l, "%-10s %s", T(T_B_NPS), miles(nps).c_str());
+  texto(x + 30, yy, l, b.terminado ? ACENTO : TEXTO); yy += 36;
+  if (b.terminado) {
+      bool ok = b.nodos == Motor::BENCH_FIRMA;
+      if (ok) snprintf(l, sizeof l, "%s: %s", T(T_B_FIRMA), T(T_B_OK));
+      else snprintf(l, sizeof l, "%s: %s %s", T(T_B_FIRMA), T(T_B_MAL), miles(Motor::BENCH_FIRMA).c_str());
+      texto(x + 30, yy, l, ok ? ACENTO : ROJO); yy += 30;
+      snprintf(l, sizeof l, "Retrofish %s · %s", VERSION, T(T_B_FOTO));
+      texto(x + 30, yy, l, TENUE);
+  }
+  const char* pie = b.terminado ? T(T_VOLVER_B) : T(T_B_CANCELAR);
+  texto(x + w - 24 - ancho_texto(pie), y + h - 30, pie, mezcla(PANEL, TENUE, 10));
+}
+
 static void dibujar_portada() {
   // tablero tenue de fondo
   for (int j = 0; j < P->alto; j += 40)
@@ -386,6 +441,7 @@ bool dibujar(Pantalla& p) {
   P = &p;
   rect(0, 0, p.ancho, p.alto, FONDO);
   if (modo == PORTADA) { dibujar_portada(); return true; }
+  if (modo == BENCH) { dibujar_bench(); return true; }
   dibujar_tablero();
   dibujar_panel();
   if (modo == MENU) dibujar_menu();
@@ -479,8 +535,9 @@ void cuadro(uint32_t b) {
           case 1: nueva(true, false); break;
           case 2: nueva(false, false); break;
           case 3: nueva(true, true); break;
-          case 5: modo = OPCIONES; opc_i = 0; break;
-          case 6: modo = CREDITOS; break;
+          case 5: Motor::bench_iniciar(); modo = BENCH; bench_pos_vista = -1; break;
+          case 6: modo = OPCIONES; opc_i = 0; break;
+          case 7: modo = CREDITOS; break;
           }
       }
       if ((b & (B_B | B_START)) && iniciada && !fin) modo = JUEGO;
@@ -507,6 +564,18 @@ void cuadro(uint32_t b) {
   case CREDITOS:
       if (b & (B_A | B_B | B_START)) modo = MENU;
       return;
+
+  case BENCH: {
+      const Motor::Bench& r = Motor::bench();
+      if (r.corriendo) {
+          if (b & B_B) { Motor::bench_cancelar(); modo = MENU; return; }
+          Motor::bench_paso();
+          // solo se redibuja al cambiar de posición, para no restarle CPU a la medición
+          int vista = r.posicion * 2 + (r.terminado ? 1 : 0);
+          if (vista != bench_pos_vista) { bench_pos_vista = vista; sucio = true; }
+      } else if (b & (B_A | B_B | B_START)) modo = MENU;
+      return;
+  }
 
   case CORONAR: {
       int n = int(opciones_coronar.size());

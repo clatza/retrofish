@@ -7,6 +7,7 @@
 #include <deque>
 #include <memory>
 #include <iostream>
+#include <sstream>
 #include <streambuf>
 
 #include "bitboard.h"
@@ -20,6 +21,7 @@
 #include "retrofish.h"
 
 namespace PSQT { void init(); }
+std::vector<std::string> setup_bench(const Position&, std::istream&);   // benchmark.cpp
 
 namespace Motor {
 
@@ -229,5 +231,94 @@ void detener() {
 unsigned long long nodos() { return Threads.nodes_searched(); }
 
 int evaluacion() { return eval_blancas; }
+
+// ---------------------------------------------------------------- benchmark
+
+static Bench estado_bench;
+static std::vector<std::string> ordenes;
+static size_t orden_i = 0;
+static bool bench_buscando = false;
+static TimePoint inicio_busqueda = 0;
+static StateListPtr bench_estados;
+static Position bench_pos;
+
+const Bench& bench() { return estado_bench; }
+
+void bench_iniciar() {
+  detener();
+  Options["UCI_LimitStrength"] = std::string("false");
+  std::istringstream args("1 1 13");
+  ordenes = ::setup_bench(pos, args);
+  orden_i = 0;
+  estado_bench = Bench();
+  for (const auto& o : ordenes) if (o.compare(0, 3, "go ") == 0) estado_bench.total++;
+  estado_bench.corriendo = true;
+  bench_buscando = false;
+}
+
+void bench_cancelar() {
+  if (bench_buscando) { Threads.stop = true; Threads.main()->wait_for_search_finished(); }
+  bench_buscando = false;
+  estado_bench.corriendo = false;
+  Options["UCI_Chess960"] = std::string("false");
+  Search::clear();
+}
+
+// Avanza el benchmark: ejecuta órdenes hasta lanzar la siguiente búsqueda o terminar.
+// El tiempo es la suma de las búsquedas (como en el bench original, sin contar la interfaz).
+bool bench_paso() {
+  Bench& b = estado_bench;
+  if (!b.corriendo) return false;
+  if (bench_buscando) {
+      if (!RF_ui_done) return true;
+      Threads.main()->wait_for_search_finished();
+      b.ms += now() - inicio_busqueda;
+      b.nodos += Threads.nodes_searched();
+      bench_buscando = false;
+      return true;                      // un cuadro libre para refrescar la pantalla
+  }
+  while (orden_i < ordenes.size()) {
+      std::istringstream is(ordenes[orden_i++]);
+      std::string t;
+      is >> t;
+      if (t == "setoption") {           // setoption name <nombre> value <valor>
+          std::string nombre, valor, w;
+          is >> w;
+          while (is >> w && w != "value") nombre += (nombre.empty() ? "" : " ") + w;
+          while (is >> w) valor += (valor.empty() ? "" : " ") + w;
+          if (Options.count(nombre)) Options[nombre] = valor;
+      }
+      else if (t == "ucinewgame") Search::clear();
+      else if (t == "position") {       // position fen <fen> [moves ...]
+          std::string w, fen;
+          is >> w;
+          while (is >> w && w != "moves") fen += w + " ";
+          bench_estados = StateListPtr(new std::deque<StateInfo>(1));
+          bench_pos.set(fen, Options["UCI_Chess960"], &bench_estados->back(), Threads.main());
+          while (is >> w) {
+              Move m = UCI::to_move(bench_pos, w);
+              if (m == MOVE_NONE) break;
+              bench_estados->emplace_back();
+              bench_pos.do_move(m, bench_estados->back());
+          }
+      }
+      else if (t == "go") {             // go depth 13
+          std::string w; int prof = 13;
+          is >> w >> prof;
+          Search::LimitsType limites;
+          limites.startTime = inicio_busqueda = now();
+          limites.depth = prof;
+          RF_ui_done = false;
+          b.posicion++;
+          bench_buscando = true;
+          Threads.start_thinking(bench_pos, bench_estados, limites);
+          return true;
+      }
+  }
+  b.corriendo = false;
+  b.terminado = true;
+  Search::clear();
+  return false;
+}
 
 }

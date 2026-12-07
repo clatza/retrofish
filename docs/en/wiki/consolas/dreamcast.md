@@ -20,6 +20,9 @@ be reused on the other consoles.
 - **Title screen** with the fish, console, author and repository; **credits** with Retrofish,
   Stockfish 11 (GPLv3, its authors) and the DejaVu font.
 - **Modes:** play as white, play as black, and demo (the engine against itself).
+- **Benchmark** (since v3): Stockfish's standard bench inside the game (46 positions at depth 13),
+  with nodes, time, nodes per second and a check of the 4,319,411 signature. Time counts only the
+  searches, and the screen is redrawn only when the position changes.
 - **Strength set by Elo**, in steps of 50 from 1350 to 2850, plus "max" (unlimited). The chosen
   Elo is always shown in the panel.
 - **Options:** colour theme (Retrofish, Wood, Ocean, Grey, Console), show legal moves,
@@ -45,6 +48,7 @@ Preview rendered on PC with the same interface code (not an emulator screenshot)
 ![Menu with Elo](../../assets/capturas/ui-vista-previa-elo-1850.png)
 ![Options (Ocean theme)](../../assets/capturas/ui-vista-previa-opciones.png)
 ![Credits](../../assets/capturas/ui-vista-previa-creditos.png)
+![Benchmark](../../assets/capturas/ui-vista-previa-rendimiento.png)
 ![Game](../../assets/capturas/ui-vista-previa-partida.png)
 ![Demo ending in mate](../../assets/capturas/ui-vista-previa-mate.png)
 
@@ -52,6 +56,7 @@ Preview rendered on PC with the same interface code (not an emulator screenshot)
 |---|---|---|
 | v1 | First version of the game | Tested by Alejandro in Flycast: fine overall |
 | v2 | Base template: title screen, credits, adjustable Elo, options and themes | Works in Flycast (macOS) |
+| v3 | Benchmark in the menu ("Benchmark"); first version for sharing | Correct signature on PC; pending in Flycast |
 
 ## Benchmark
 

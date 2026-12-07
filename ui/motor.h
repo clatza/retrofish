@@ -43,4 +43,15 @@ void detener();
 unsigned long long nodos();
 int evaluacion();               // centipeones desde el punto de vista de las blancas
 
+// Benchmark estándar de Stockfish ("bench 1 1 13": 46 posiciones a profundidad 13), sin bloquear:
+// bench_iniciar() lo prepara y bench_paso() se llama en cada cuadro hasta que devuelve false.
+// La firma esperada (nodos totales) corresponde a la configuración lite de Retrofish.
+const unsigned long long BENCH_FIRMA = 4319411;
+struct Bench { int posicion = 0, total = 0; unsigned long long nodos = 0; long long ms = 0;
+               bool corriendo = false, terminado = false; };
+void bench_iniciar();
+bool bench_paso();
+void bench_cancelar();
+const Bench& bench();
+
 }
