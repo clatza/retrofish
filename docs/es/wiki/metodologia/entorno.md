@@ -2,6 +2,11 @@
 
 Cada consola se muestra en dos partes: emulador primero y hardware real después, con capturas o video.
 
+!!! warning "Anotar siempre el entorno"
+    En cada prueba se registra el emulador, su versión, el sistema operativo y la arquitectura del
+    equipo anfitrión, y la configuración de CPU (por ejemplo, dynarec o intérprete). En Dreamcast,
+    el mismo binario dio una evaluación distinta en Flycast para Windows y en Flycast para macOS.
+
 | Consola | Emulador | Hardware real |
 |---|---|---|
 | Dreamcast | Flycast | Disponible (DreamShell, tarjeta SD) |

@@ -50,7 +50,8 @@ configuration and shows the result on screen. Distributed as `.cdi` (Flycast, OD
     ![v7 result on Flycast](../../assets/capturas/dc-flycast-bench-resultado-v7.png)
 
     Re-running v6 with the same Flycast settings also matches PC. The engine had no bug: the
-    v3 to v6 difference came from the emulator. Methodology lesson: always record the emulator
+    v3 to v6 difference came from the emulator. Those runs used Flycast on Windows; v7 and the
+    re-run used Flycast on macOS. Methodology lesson: always record the emulator
     version and settings for every run.
 
     ![v6 re-run on Flycast](../../assets/capturas/dc-flycast-diag-v6-repetir.png)
@@ -82,4 +83,4 @@ on its own 256 KB thread. `RF_KOS_THREADS` option in the engine.
 | v5 | Portability diagnostics (options, perft, evaluation, Zobrist) | Options, perft and Zobrist identical; **static evaluation differs** (sum 8,018 vs 8,335) |
 | v6 | Term-by-term evaluation comparison against PC | 18 of 44 positions differ; **only the bishops term** (the same-colour pawn penalty overcounts for light-squared bishops) |
 | v7 | Isolated test of `pawns_on_same_color_squares` and the `PopCnt16` table | **Correct signature: 4,319,411**, 0 differing positions, 150.2 s, 28,749 NPS. The engine objects are identical to v6 (only `main.cpp` changed), |
-| v6 (re-run) | Same v6, rebuilt, same settings as v7 | **Correct evaluation** (0 of 44 differ, sum 8,335). Conclusion: the code had no bug; the difference came from the Flycast side (settings or emulator state in the earlier runs). To be confirmed on real hardware |
+| v6 (re-run) | Same v6, rebuilt, same settings as v7 | **Correct evaluation** (0 of 44 differ, sum 8,335). Conclusion: the code had no bug; the difference came from Flycast on **Windows** (v3 to v6); on **macOS** (v7 and re-run) everything matches. To be confirmed on real hardware |

@@ -2,6 +2,11 @@
 
 Every console is shown in two parts: emulator first, real hardware after, with screenshots or video.
 
+!!! warning "Always record the environment"
+    Every run records the emulator, its version, the host operating system and architecture, and
+    the CPU setting (for example, dynarec or interpreter). On Dreamcast, the same binary gave a
+    different evaluation in Flycast for Windows and Flycast for macOS.
+
 | Console | Emulator | Real hardware |
 |---|---|---|
 | Dreamcast | Flycast | Available (DreamShell, SD card) |
