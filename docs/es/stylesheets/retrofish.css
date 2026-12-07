@@ -3,7 +3,7 @@
   --md-primary-fg-color--light: #3fa7d6;
   --md-primary-fg-color--dark: #0f1a2b;
 }
-.md-header__button.md-logo img { image-rendering: pixelated; height: 1.8rem; }
+.md-header__button.md-logo img { image-rendering: pixelated; height: 2rem; }
 .rf-hero img { image-rendering: pixelated; width: 128px; }
 .rf-hero { text-align: center; }
 [data-md-color-scheme="slate"] {
