@@ -22,6 +22,7 @@
 #define PAWNS_H_INCLUDED
 
 #include "misc.h"
+#include "retrofish.h"
 #include "position.h"
 #include "types.h"
 
@@ -61,7 +62,7 @@ struct Entry {
   int castlingRights[COLOR_NB];
 };
 
-typedef HashTable<Entry, 131072> Table;
+typedef HashTable<Entry, RF_PAWN_ENTRIES> Table;
 
 Entry* probe(const Position& pos);
 

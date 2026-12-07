@@ -26,6 +26,7 @@
 #include "misc.h"
 #include "thread.h"
 #include "tt.h"
+#include "retrofish.h"
 #include "uci.h"
 
 TranspositionTable TT; // Our global transposition table
@@ -63,7 +64,12 @@ void TranspositionTable::resize(size_t mbSize) {
 
   Threads.main()->wait_for_search_finished();
 
+#ifdef RF_TT_KB
+  (void)mbSize;
+  clusterCount = size_t(RF_TT_KB) * 1024 / sizeof(Cluster);
+#else
   clusterCount = mbSize * 1024 * 1024 / sizeof(Cluster);
+#endif
 
   free(mem);
   mem = malloc(clusterCount * sizeof(Cluster) + CacheLineSize - 1);

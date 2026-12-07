@@ -1,0 +1,4 @@
+Elo: -21.74 +/- 20.39, nElo: -25.78 +/- 24.08
+LOS: 1.79 %, DrawRatio: 34.50 %, PairsRatio: 0.77
+Games: 800, Wins: 260, Losses: 310, Draws: 230, Points: 375.0 (46.88 %)
+Ptnml(0-2): [60, 88, 138, 70, 44], WL/DD Ratio: 2.83

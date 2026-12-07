@@ -9,12 +9,19 @@ hide:
 
 # Retrofish
 
-**How well does a modern chess engine play on a 1990s game console?**
+**Stockfish on retro consoles: a game to play and a study to measure.**
 </div>
 
-Retrofish is an open research project: porting **Stockfish 11** to retro consoles
-(Dreamcast, Nintendo 64, PlayStation and Sega Saturn), measuring its speed and playing strength (Elo),
-and comparing it with the chess games those same consoles shipped with back in the day.
+Retrofish is two things at once:
+
+- **A Stockfish port for consoles.** A playable chess game, with its own interface, for each console:
+  the world's strongest engine on machines whose chess games never used it.
+- **An open study.** How much speed and playing strength (Elo) Stockfish 11 reaches on each machine,
+  and how much better it plays than that same console's commercial chess games.
+
+The scope is home and handheld consoles with up to 64 MB of RAM: from the Game Boy Advance to the
+original Xbox, through N64, PlayStation, Dreamcast and PSP ([full criterion](wiki/consolas/index.md)).
+Every port is shown on an emulator and on real hardware.
 
 Everything is documented here: how Stockfish works, how each console works, every porting decision,
 every measurement and every publication with its DOI.
@@ -37,12 +44,13 @@ every measurement and every publication with its DOI.
 
 ## Status
 
-| Console | Engine | Game with UI | Measurements |
-|---|---|---|---|
-| Dreamcast | Pending | Pending | Pending |
-| Nintendo 64 | Pending | Pending | Pending |
-| PlayStation | Pending | Pending | Pending |
-| Sega Saturn | Pending | Pending | Pending |
+| Stage | Status |
+|---|---|
+| [PC baseline](wiki/port/linea-base.md) | Done: 42 MB, identical bench signature on x86-64, MIPS and SH-4 |
+| [Stockfish 11 lite](wiki/port/lite.md) | Done: ~6 MB, 0 ± 19 Elo vs. the original |
+| Dreamcast (emulator and real hardware) | Next |
+| Nintendo 64 | Pending |
+| Other consoles | Pending |
 
 !!! note "Independent project"
     Retrofish is not an official Stockfish project and is not affiliated with its authors.

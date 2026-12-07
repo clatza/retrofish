@@ -106,6 +106,7 @@ nav:
       - wiki/port/index.md
       - Arquitectura: wiki/port/arquitectura.md
       - Línea base en PC: wiki/port/linea-base.md
+      - Stockfish 11 lite: wiki/port/lite.md
     - Metodología:
       - wiki/metodologia/index.md
       - Medición de Elo: wiki/metodologia/medicion-elo.md

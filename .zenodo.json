@@ -1,7 +1,7 @@
 {
   "title": "Retrofish: Stockfish on retro game consoles",
   "upload_type": "software",
-  "description": "Open research project porting Stockfish 11 to retro game consoles (Dreamcast, Nintendo 64, PlayStation, Sega Saturn) and measuring its speed and playing strength.",
+  "description": "Playable Stockfish 11 port for retro home and handheld consoles with up to 64 MB of RAM (Game Boy Advance to original Xbox), and an open study of its speed and playing strength on each.",
   "creators": [
     {
       "name": "Rasgado Clatza, Jesús Alejandro",
@@ -10,6 +10,13 @@
     }
   ],
   "license": "GPL-3.0-or-later",
-  "keywords": ["chess", "Stockfish", "retro consoles", "homebrew", "Elo", "computer chess"],
+  "keywords": [
+    "chess",
+    "Stockfish",
+    "retro consoles",
+    "homebrew",
+    "Elo",
+    "computer chess"
+  ],
   "language": "spa"
 }

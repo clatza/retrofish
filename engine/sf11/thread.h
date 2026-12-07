@@ -31,6 +31,7 @@
 #include "movepick.h"
 #include "pawns.h"
 #include "position.h"
+#include "retrofish.h"
 #include "search.h"
 #include "thread_win32_osx.h"
 
@@ -72,7 +73,7 @@ public:
   CounterMoveHistory counterMoves;
   ButterflyHistory mainHistory;
   CapturePieceToHistory captureHistory;
-  ContinuationHistory continuationHistory[2][2];
+  ContinuationHistory continuationHistory RF_CH_DIM;
   Score contempt;
 };
 

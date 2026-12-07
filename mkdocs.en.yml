@@ -52,6 +52,7 @@ nav:
       - wiki/port/index.md
       - Architecture: wiki/port/arquitectura.md
       - PC baseline: wiki/port/linea-base.md
+      - Stockfish 11 lite: wiki/port/lite.md
     - Methodology:
       - wiki/metodologia/index.md
       - Elo measurement: wiki/metodologia/medicion-elo.md

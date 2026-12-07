@@ -9,12 +9,19 @@ hide:
 
 # Retrofish
 
-**¿Qué tan bien juega ajedrez un motor moderno en una consola de los 90?**
+**Stockfish en consolas retro: un juego para jugar y un estudio para medir.**
 </div>
 
-Retrofish es un proyecto de investigación abierto: llevar **Stockfish 11** a consolas retro
-(Dreamcast, Nintendo 64, PlayStation y Sega Saturn), medir su velocidad y su fuerza de juego (Elo),
-y compararlo con los juegos de ajedrez que esas mismas consolas tuvieron en su época.
+Retrofish son dos cosas a la vez:
+
+- **Un port de Stockfish para consolas.** Un juego de ajedrez jugable, con interfaz propia, para cada
+  consola: el motor más fuerte del mundo donde sus juegos de ajedrez nunca lo usaron.
+- **Un estudio abierto.** Cuánta velocidad y fuerza de juego (Elo) alcanza Stockfish 11 en cada
+  máquina, y cuánto mejor juega que los juegos de ajedrez comerciales de esa misma consola.
+
+El alcance son consolas caseras y portátiles con hasta 64 MB de RAM: de la Game Boy Advance a la
+Xbox original, pasando por N64, PlayStation, Dreamcast y PSP
+([criterio completo](wiki/consolas/index.md)). Cada port se muestra en emulador y en hardware real.
 
 Todo se documenta aquí: cómo funciona Stockfish, cómo funciona cada consola, cada decisión del port,
 cada medición y cada publicación con su DOI.
@@ -37,12 +44,13 @@ cada medición y cada publicación con su DOI.
 
 ## Estado
 
-| Consola | Motor | Juego con interfaz | Mediciones |
-|---|---|---|---|
-| Dreamcast | Pendiente | Pendiente | Pendiente |
-| Nintendo 64 | Pendiente | Pendiente | Pendiente |
-| PlayStation | Pendiente | Pendiente | Pendiente |
-| Sega Saturn | Pendiente | Pendiente | Pendiente |
+| Etapa | Estado |
+|---|---|
+| [Línea base en PC](wiki/port/linea-base.md) | Hecha: 42 MB, firma de bench idéntica en x86-64, MIPS y SH-4 |
+| [Stockfish 11 lite](wiki/port/lite.md) | Hecha: ~6 MB, 0 ± 19 Elo contra el original |
+| Dreamcast (emulador y hardware real) | Siguiente |
+| Nintendo 64 | Pendiente |
+| Resto de consolas | Pendiente |
 
 !!! note "Proyecto independiente"
     Retrofish no es un proyecto oficial de Stockfish ni está afiliado a sus autores.

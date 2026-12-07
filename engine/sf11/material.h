@@ -23,6 +23,7 @@
 
 #include "endgame.h"
 #include "misc.h"
+#include "retrofish.h"
 #include "position.h"
 #include "types.h"
 
@@ -64,7 +65,7 @@ struct Entry {
   Phase gamePhase;
 };
 
-typedef HashTable<Entry, 8192> Table;
+typedef HashTable<Entry, RF_MATERIAL_ENTRIES> Table;
 
 Entry* probe(const Position& pos);
 
